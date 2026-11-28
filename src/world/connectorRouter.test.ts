@@ -25,6 +25,19 @@ it('invalidates changed obstacles and exact terminals and reuses a recently visi
  expect(changedPoints[0]).toEqual(changed);expect(changedPoints).not.toBe(exterior)
  expect(router.stats()).toEqual({contexts:2,routes:3,computedRoutes:3})
 })
+it('reuses a physical route after virtual cells change IDs and keeps terminal membership exact',()=>{
+ const source=anchor('array:element:1',[-8,0,0]),target=anchor('object',[8,0,0])
+ const blocker=anchor('array:element:2',[0,0,0]),router=createConnectorRouter()
+ const from:Vec3=[-6,0,.9],to:Vec3=[6,0,.9]
+ const first=router.forBodies([source,target,blocker])(from,to,source,target)
+ const moved={...source,entityId:'array:element:99'},other={...blocker,entityId:'array:element:100'}
+ const bodies=[moved,target,other],route=router.forBodies(bodies)
+ expect(route(from,to,moved,target)).toBe(first)
+ expect(router.stats()).toEqual({contexts:1,routes:1,computedRoutes:1})
+ const absent={...moved,entityId:'array:element:456'}
+ expect(route(from,to,absent,target)).toEqual(createConnectorRouter().forBodies(bodies)(from,to,absent,target))
+ expect(router.stats()).toEqual({contexts:1,routes:2,computedRoutes:2})
+})
 it('bounds both geometry contexts and endpoint paths, and recomputes evicted routes',()=>{
  const router=createConnectorRouter()
  for(let context=0;context<3;context++){

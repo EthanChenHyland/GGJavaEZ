@@ -21,10 +21,20 @@ export function createConnectorRouter():ConnectorRouter {
   stats:()=>({contexts:contexts.size,routes:[...contexts.values()].reduce((count,context)=>count+context.paths.size,0),computedRoutes}),
   forBodies(bodies){
    // Preserve obstacle ordering: the bounded nearest-obstacle policy uses its
-   // stable order for equal-distance ties. Coordinate wrappers may change.
-   const key=JSON.stringify(bodies.map(geometry)),prior=contexts.get(key)
-   if(prior){contexts.delete(key);contexts.set(key,prior);return prior.route}
-   const {clears,corridor}=prepareConnectorRouting(bodies),paths=new Map<string,readonly Vec3[]>()
+   // stable order for equal-distance ties. Clearance compares terminal IDs
+   // only to find their own faces. A virtual cell may take the same physical
+   // slot under a new recorded index, so key those comparisons by face group.
+   const groups=new Map<string,string>()
+   const obstacles=bodies.map(body=>{
+    let group=groups.get(body.entityId)
+    if(group===undefined){group=String(groups.size);groups.set(body.entityId,group)}
+    return {...body,entityId:group}
+   })
+   const key=JSON.stringify(obstacles.map(geometry)),prior=contexts.get(key)
+   const terminal=(anchor:WorldAnchor|undefined):WorldAnchor|undefined=>anchor&&{...anchor,entityId:groups.get(anchor.entityId)??'-1'}
+   const bound=(route:Route):Route=>(from,to,source,target,left,departure)=>route(from,to,terminal(source),terminal(target),left,departure)
+   if(prior){contexts.delete(key);contexts.set(key,prior);return bound(prior.route)}
+   const {clears,corridor}=prepareConnectorRouting(obstacles),paths=new Map<string,readonly Vec3[]>()
    const route:Route=(from,to,source,target,left=false,departure)=>{
     const key=JSON.stringify([from,to,geometry(source),geometry(target),left,departure]),cached=paths.get(key)
     if(cached){paths.delete(key);paths.set(key,cached);return cached}
@@ -49,7 +59,7 @@ export function createConnectorRouter():ConnectorRouter {
    }
    contexts.set(key,{route,paths})
    if(contexts.size>contextLimit)contexts.delete(contexts.keys().next().value!)
-   return route
+   return bound(route)
   },
  }
 }

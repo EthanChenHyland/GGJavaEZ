@@ -15,15 +15,15 @@ export interface StructuralObstacle extends Rect {nearDepth?:number}
  * actual foreground occlusion and screen-space UI still require clearance. */
 export function projectStructuralObstacle(anchor:WorldAnchor,camera:PerspectiveCamera,viewport:Size):StructuralObstacle|null{
  const [x,y,z]=anchor.position,[w,h,d]=anchor.size
- const corner=new Vector3(),projected=new Vector3()
+ const corner=new Vector3()
  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity,nearDepth=Infinity,visible=false
  for(const dx of [-1,1])for(const dy of [-1,1])for(const dz of [-1,1]){
-  corner.set(x+dx*w/2,y+dy*h/2,z+dz*d/2)
-  projected.copy(corner).project(camera)
-  const screenX=(projected.x+1)*viewport.width/2,screenY=(1-projected.y)*viewport.height/2
+  corner.set(x+dx*w/2,y+dy*h/2,z+dz*d/2).applyMatrix4(camera.matrixWorldInverse)
+  nearDepth=Math.min(nearDepth,-corner.z)
+  corner.applyMatrix4(camera.projectionMatrix)
+  const screenX=(corner.x+1)*viewport.width/2,screenY=(1-corner.y)*viewport.height/2
   left=Math.min(left,screenX);right=Math.max(right,screenX);top=Math.min(top,screenY);bottom=Math.max(bottom,screenY)
-  nearDepth=Math.min(nearDepth,-corner.applyMatrix4(camera.matrixWorldInverse).z)
-  visible||=projected.z>-1&&projected.z<1
+  visible||=corner.z>-1&&corner.z<1
  }
  return visible?{x:left,y:top,width:right-left,height:bottom-top,nearDepth}:null
 }

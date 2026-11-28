@@ -18,12 +18,10 @@ export function cameraPosition(pose: OrbitPose): Vec3 {
     const yaw = radians(pose.yawDeg), pitch = radians(-pose.pitchDeg);
     return [pose.target[0] + Math.sin(yaw) * Math.cos(pitch) * pose.distance, pose.target[1] + Math.sin(pitch) * pose.distance, pose.target[2] + Math.cos(yaw) * Math.cos(pitch) * pose.distance];
 }
-export function projectionCamera(pose: OrbitPose, viewport: Size): PerspectiveCamera {
-    const camera = new PerspectiveCamera(tokens.fov, viewport.width / viewport.height, .01, 100000);
+export function projectionCamera(pose: OrbitPose, viewport: Size, camera = new PerspectiveCamera(tokens.fov, viewport.width / viewport.height, .01, 100000)): PerspectiveCamera {
     camera.position.set(...cameraPosition(pose));
     camera.lookAt(...pose.target);
     camera.updateMatrixWorld();
-    camera.updateProjectionMatrix();
     return camera;
 }
 export function screenPoint(point: Vec3, camera: PerspectiveCamera, viewport: Size) {

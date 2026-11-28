@@ -36,6 +36,8 @@ export function homeFraming(scene:SceneModel,plan:PresentationPlan,safeFrame:Rec
  // Different candidate bodies can yield the same safe-frame pose. Reuse
  // those label and panel footprints while testing this one Home request.
  const footprints=new Map<string,Vec3[]>()
+ let fitCamera:ReturnType<typeof projectionCamera>|undefined
+ const cameraAt=(pose:OrbitPose)=>fitCamera=projectionCamera(pose,viewport,fitCamera)
  const footprint=(pose:OrbitPose,camera:ReturnType<typeof projectionCamera>)=>{
   const key=JSON.stringify([pose.target,pose.distance])
   const prior=footprints.get(key)
@@ -53,7 +55,7 @@ export function homeFraming(scene:SceneModel,plan:PresentationPlan,safeFrame:Rec
   // their physical footprint changes with distance. Converge on the actual
   // new footprint instead of relying on extra zoom-out to conceal clipping.
   for(let refine=0;refine<(evidence?32:16);refine++){
-   const camera=projectionCamera(pose,viewport)
+   const camera=cameraAt(pose)
    fitted=[...points,...footprint(pose,camera)]
    if(fitted.every(point=>{const p=screenPoint(point,camera,viewport);return p.z>-1&&p.z<1&&p.x>=area.x&&p.x<=area.x+area.width&&p.y>=area.y&&p.y<=area.y+area.height}))break
    pose=fitToSafeFrame(fitted,angles,area,viewport)
@@ -113,7 +115,7 @@ export function homeFraming(scene:SceneModel,plan:PresentationPlan,safeFrame:Rec
   if(groups.has(key))continue
   const corners=bodyPoints(node.id),candidate=fit([...points,...corners])
   if(candidate.pose.distance>coreDistance*tokens.home.contextScale&&!(compactHeap&&foregroundIds.has(node.id)))continue
-  const camera=projectionCamera(candidate.pose,viewport)
+  const camera=cameraAt(candidate.pose)
   const faceReadable=(id:string)=>{
    const node=scene.entities[id],face=frontFace(node.kind==='array'?arrayTitlePlate(node.anchor):node.anchor),screen=face.map(point=>screenPoint(point,camera,viewport))
    const height=Math.max(...screen.map(point=>point.y))-Math.min(...screen.map(point=>point.y))
