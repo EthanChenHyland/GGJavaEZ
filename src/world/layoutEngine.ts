@@ -12,6 +12,7 @@ export type { LayoutState } from '../contracts/world';
 export type WorldLayoutTokens = typeof worldLayoutTokens;
 export interface LayoutEngine {
     readonly length: number;
+    /** The same accepted prefix, optionally extended. `from` must equal `length`. */
     append(events: readonly TraceEvent[], from?: number): void;
     readonly state: LayoutState;
 }
@@ -35,10 +36,52 @@ function boundsOf(anchors: readonly WorldAnchor[]): WorldBounds | null {
 }
 /** Call-tree and first-observation geography. It never reads a cursor, camera or mutable value. */
 export function createLayoutEngine(t: WorldLayoutTokens = worldLayoutTokens): LayoutEngine {
+    let builder: ReturnType<typeof createLayoutBuilder> | null = createLayoutBuilder(t);
+    let closedLayout: LayoutState | null = null;
+    let length = 0;
+    return {
+        get length() { return length; },
+        append(events, from = length) {
+            if (from !== length)
+                throw new Error(`Layout append expected ${length}, received ${from}`);
+            if (events.length < length)
+                throw new Error('Layout cannot discard accepted events');
+            if (events.length === length)
+                return;
+
+            const active = builder ?? createLayoutBuilder(t);
+            if (closedLayout) {
+                // Valid recordings end at their terminal event. Also support
+                // standalone layout callers extending a synthetic prefix.
+                active.append(events, 0, from);
+                active.reusePublishedLayout(closedLayout);
+            }
+            const tail = active.append(events, from, events.length);
+            length = events.length;
+            if (tail === 'PROGRAM_END' || tail === 'PROGRAM_ABORT' || tail === 'CAPTURE_STOP') {
+                const published = active.state;
+                closedLayout = {
+                    ...published,
+                    anchors: Object.freeze(Object.fromEntries(Object.entries(published.anchors))),
+                    placement: Object.freeze(Object.fromEntries(Object.entries(published.placement))),
+                };
+                // The finished catalog shares the original entries and no
+                // longer owns append paths, row indexes, or occupancy tables.
+                builder = null;
+            } else {
+                builder = active;
+                closedLayout = null;
+            }
+        },
+        get state() { return closedLayout ?? builder!.state; },
+    };
+}
+
+function createLayoutBuilder(t: WorldLayoutTokens) {
     // Dimensions are shared only within this engine so custom token sets remain independent.
     const cellSize: Vec3 = Object.freeze([t.array.cell, t.array.cell, t.array.cell] as const);
     const frameSizes = new Map<number, Vec3>();
-    let length = 0, anchors: Record<string, WorldAnchor> = persistentRecord({}), placement: Record<string, PlacementInfo> = persistentRecord({});
+    let anchors: Record<string, WorldAnchor> = persistentRecord({}), placement: Record<string, PlacementInfo> = persistentRecord({});
     let snapshot: LayoutState | null = null;
     const memberships=createClusterMembershipIndex();
     const classes: WorldAnchor[] = [];
@@ -190,14 +233,11 @@ export function createLayoutEngine(t: WorldLayoutTokens = worldLayoutTokens): La
         }
     };
     return {
-        get length() { return length; },
-        append(events, from = length) {
-            if (from !== length)
-                throw new Error(`Layout append expected ${length}, received ${from}`);
-            if (events.length < length)
-                throw new Error('Layout cannot discard accepted events');
-            for (let i = from; i < events.length; i++) {
+        append(events: readonly TraceEvent[], from: number, to: number) {
+            let tail: TraceEvent['type'] | undefined;
+            for (let i = from; i < to; i++) {
                 const event = events[i];
+                tail = event.type;
                 if (event.type === 'ENTER_METHOD' && !anchors[event.frameId]) {
                     const capacity = Math.max(t.frame.rowsMin, Math.min(t.frame.rowsMax, event.locals.filter(slot => slot.role === 'parameter' || slot.name === 'this').length + t.frame.rowAllowance));
                     let size = frameSizes.get(capacity);
@@ -270,10 +310,17 @@ export function createLayoutEngine(t: WorldLayoutTokens = worldLayoutTokens): La
                 }
                 memberships.observe(event,placement,(id,entry)=>{placement=persistentPut(placement,id,entry)});
             }
-            if (length !== events.length) {
-                length = events.length;
-                snapshot = null;
-            }
+            snapshot = null;
+            return tail;
+        },
+        reusePublishedLayout(published: LayoutState) {
+            anchors = published.anchors;
+            placement = published.placement;
+            regionBounds.stack = published.regions.stack;
+            regionBounds.heap = published.regions.heap;
+            regionBounds.library = published.regions.library;
+            regionBounds.class = published.regions.classState;
+            regionBounds.io = published.regions.io;
         },
         get state() {
             if (snapshot)

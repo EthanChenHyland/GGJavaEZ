@@ -3,7 +3,7 @@ import { arrayElementSlotId, referenceIdForSlot, type RuntimeClass, type Runtime
 import type { RecordingStatus } from '../instrumentation/contracts'
 import type { Evidence, LayoutState, SceneArray, SceneCollection, SceneClass, SceneEntity, SceneExceptionPath, SceneFrame, SceneIo, SceneModel, SceneObject, SceneReference, SceneReturnFlow, SceneRow, WorldAnchor } from '../contracts/world'
 import { createReductionEngine } from '../runtime/engine'
-import { freezeValue, persistentAppend, persistentArray, persistentPut, persistentRecord } from '../runtime/storage'
+import { freezeValue, persistentAppend, persistentPut, persistentRecord } from '../runtime/storage'
 import { runtimeValuesEqual } from '../runtime/valueValidation'
 import { displayType } from './displayType'
 import { collectionSummary } from './collectionSummary'
@@ -662,18 +662,21 @@ export function createSceneProjector(trace: TraceDocument): SceneProjector {
     extend(trace.events.length > events.length ? trace.events : events)
     const { state, context } = bounded(input, inputContext)
     updateReturnIndex(state)
-    let entities: Record<string, SceneEntity> = persistentRecord({})
+    // Random access starts from a complete semantic prefix. Build its catalog
+    // once as a frozen table; only incremental updates need persistent paths.
+    const entities: Record<string, SceneEntity> = Object.create(null)
     const frames: string[] = [], objects: string[] = [], classes: string[] = []
     resetReferences(); dependencies.clear(); dependents.clear()
     if (state.cursor) {
-      for (const frame of Object.values(state.frames).sort((a,b)=>introduction(a.id,state)-introduction(b.id,state))) { const anchor = layout.anchors[frame.id]; if (anchor && seqOf(frame.enteredAt, state.cursor) !== null) { const node = frameNode(frame, anchor, state, context); entities = persistentPut(entities, frame.id, node); frames.push(frame.id) } }
-      for (const object of Object.values(state.objects).sort((a,b)=>introduction(a.id,state)-introduction(b.id,state))) { const anchor = layout.anchors[object.id]; if (anchor && seqOf(object.allocatedAt, state.cursor) !== null) { const node = objectNode(object, anchor, state); entities = persistentPut(entities, object.id, node); objects.push(object.id) } }
-      for (const value of Object.values(state.classes ?? {}).sort((a,b)=>introduction(a.id,state)-introduction(b.id,state))) { const anchor = layout.anchors[value.id]; if (anchor && seqOf(value.observedAt, state.cursor) !== null) { const node = classNode(value, anchor, state); entities = persistentPut(entities, value.id, node); classes.push(value.id) } }
+      for (const frame of Object.values(state.frames).sort((a,b)=>introduction(a.id,state)-introduction(b.id,state))) { const anchor = layout.anchors[frame.id]; if (anchor && seqOf(frame.enteredAt, state.cursor) !== null) { entities[frame.id] = frameNode(frame, anchor, state, context); frames.push(frame.id) } }
+      for (const object of Object.values(state.objects).sort((a,b)=>introduction(a.id,state)-introduction(b.id,state))) { const anchor = layout.anchors[object.id]; if (anchor && seqOf(object.allocatedAt, state.cursor) !== null) { entities[object.id] = objectNode(object, anchor, state); objects.push(object.id) } }
+      for (const value of Object.values(state.classes ?? {}).sort((a,b)=>introduction(a.id,state)-introduction(b.id,state))) { const anchor = layout.anchors[value.id]; if (anchor && seqOf(value.observedAt, state.cursor) !== null) { entities[value.id] = classNode(value, anchor, state); classes.push(value.id) } }
     }
     for (const cache of [frameCache, objectCache, classCache])
       for (const id of cache.keys()) if (!Object.hasOwn(entities, id)) cache.delete(id)
     for (const id of [...frames, ...objects, ...classes]) { const node = entities[id]; indexReferences(node, refs(node)); setDependencies(id, node) }
-    return assemble(state, layout, context, entities, { frames: persistentArray(frames), objects: persistentArray(objects), classes: persistentArray(classes) }, referenceSnapshot(referenceGroups), callLinks(state), returnFlows(state))
+    const order = { frames: Object.freeze(frames), objects: Object.freeze(objects), classes: Object.freeze(classes) }
+    return assemble(state, layout, context, Object.freeze(entities), order, referenceSnapshot(referenceGroups), callLinks(state), returnFlows(state))
   }
   return {
     project,

@@ -117,4 +117,41 @@ describe('first-observation spatial layout', () => {
         expect(() => engine.append(trace.events, 0)).toThrow('Layout append expected');
         expect(() => engine.append([])).toThrow('discard accepted');
     });
+    const terminalEvents = [
+        { type: 'PROGRAM_END' },
+        { type: 'PROGRAM_ABORT', reason: 'program_crashed', message: 'Fixture aborted' },
+        { type: 'CAPTURE_STOP', recording: { state: 'STOPPED_LIMIT', reason: 'Fixture limit', budget: 'events', lastRecordedSeq: 0, executionContinued: true } },
+    ] as const;
+    it.each(terminalEvents)('keeps the published layout and can extend a standalone prefix after $type', terminal => {
+        const { events } = loadPersonTrace();
+        const split = events.findIndex(event => event.type === 'ALLOCATE_OBJECT');
+        expect(split).toBeGreaterThan(0);
+        const prefix = events.slice(0, split);
+        const closing: TraceEvent = { ...terminal, seq: split, eventId: 'layout/terminal', source: null, label: 'Close layout', importance: 'normal' };
+        const closedEvents = [...prefix, closing];
+        const engine = createLayoutEngine();
+        engine.append(prefix);
+        const live = engine.state, serialized = JSON.stringify(live);
+        engine.append(closedEvents, split);
+        const closed = engine.state;
+        expect(engine.length).toBe(closedEvents.length);
+        expect(JSON.stringify(closed)).toBe(serialized);
+        for (const [id, anchor] of Object.entries(live.anchors)) expect(closed.anchors[id]).toBe(anchor);
+        for (const [id, entry] of Object.entries(live.placement)) expect(closed.placement[id]).toBe(entry);
+        engine.append([...closedEvents]);
+        expect(engine.state).toBe(closed);
+
+        // Layout also accepts synthetic sequences without runtime validation.
+        const extended = [...closedEvents, ...events.slice(split).map(event => ({ ...event, seq: event.seq + 1 }))];
+        engine.append(extended, closedEvents.length);
+        const batch = createLayoutEngine();
+        batch.append(extended);
+        expect(JSON.stringify(engine.state)).toBe(JSON.stringify(batch.state));
+        expect(JSON.stringify(closed)).toBe(serialized);
+        expect(engine.state.regions.stack).toEqual(batch.state.regions.stack);
+        for (const [id, anchor] of Object.entries(closed.anchors)) {
+            expect(engine.state.anchors[id].position).toBe(anchor.position);
+            expect(engine.state.anchors[id].size).toBe(anchor.size);
+        }
+    });
 });
