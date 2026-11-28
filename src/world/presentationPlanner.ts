@@ -71,7 +71,12 @@ export function planPresentation(input: PlanInput, previous?: PresentationPlan):
         if (returned.consumerSeq === scene.cursorEvent.seq) currentFlowIds.add(returned.id);
     const appliedSeq=scene.cursorEvent?.seq??-1;
     const isCurrentFlow = (flow: RecordedFlow) => currentFlowIds.has(flow.id) || flow.consumerSeq===appliedSeq || flow.evidenceSeqs.includes(appliedSeq);
-    const queriedFlows = input.flows?.query({ cursor: scene.cursor, scene, priority, limit: budget.flows * 3 }) ?? [];
+    // Prior-prefix return or input transfers can become current at a consuming
+    // write. Other events already have every current drawable edge in atEvent.
+    const canConsume = !!scene.cursorEvent?.storageIds.length;
+    const queriedFlows = canConsume || selection?.kind === 'flow'
+        ? input.flows?.query({ cursor: scene.cursor, scene, priority, limit: budget.flows * 3 }) ?? []
+        : [];
     const targetedFlow = selection?.kind === 'flow' ? queriedFlows.find(flow => flow.id === selection.id) : null;
     const requiredFlows = [...new Map([...currentFlows, ...queriedFlows.filter(isCurrentFlow), ...(targetedFlow&&!(trace.active&&trace.scope==='current') ? [targetedFlow] : [])].map(flow => [flow.id, flow])).values()];
     const rowRequests=new Map<string,Set<string>>();
@@ -371,7 +376,7 @@ export function planPresentation(input: PlanInput, previous?: PresentationPlan):
           [to.position[0] - to.size[0] / 2, to.position[1] + to.size[1] / 2 - .7, to.position[2] + to.size[2] / 2], 'call', opacity, from, to, {left:true,active});
         if(all||direct||focusDirect)participate(call.callerId,call.calleeId);
     }
-    const flowTopology=buildFlowTopology({scene,entities,cellWindows,flows:input.flows?.iteratePrefix(scene.cursor,scene)??[],limit:budget.flows,
+    const flowTopology=buildFlowTopology({scene,entities,cellWindows,flows:input.flows?.iteratePrefix(scene.cursor,scene,'returns')??[],limit:budget.flows,
       bundleLimit,selectedBundleId:selection?.kind==='bundle'?selection.id:undefined,
       mandatoryIds:new Set(requiredFlows.map(flow=>flow.id)),aggregate:all,
       priority:flow=>isCurrentFlow(flow)?0:flow.id===selection?.id?1:isForensicFlow(flow)?2:[flow.from,flow.to].some(point=>point&&priority.focusedIds.has(point.id))?3:flowRelevant(flow)?4:5,

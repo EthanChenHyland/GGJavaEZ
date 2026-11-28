@@ -20,12 +20,18 @@ export interface FlowCatalog {
  atEvent(cursor:number,scene:SceneModel):SceneFlow[]
  /** Complete supported-edge prefix, including evidence without spatial endpoints. */
  prefix(cursor:number,scene:SceneModel):readonly RecordedFlow[]
- /** One complete, ordered accepted boundary; reuse only the most recent immutable cut. */
- iteratePrefix(cursor:number,scene:SceneModel):Iterable<RecordedFlow>
+ /** One complete, ordered pass. Topology needs display text only for returns. */
+ iteratePrefix(cursor:number,scene:SceneModel,textMode?:'all'|'returns'):Iterable<RecordedFlow>
  recordedProvenanceOf(valueOrSlotId:string,cursor:number):readonly RecordedProvenance[]
  drawableFlowsOf(valueOrSlotId:string,cursor:number,scene:SceneModel):readonly SceneFlow[]
 }
 interface Candidate {edgeIndex:number;edge:GraphEdge;seq:number;kind:FlowKind;value:RuntimeValue|undefined}
+interface ResolvedEndpoints {from:FlowEndpoint|null;to:FlowEndpoint|null}
+interface PrefixResolution {
+ trace:TraceDocument;cursor:number;length:number;state:RuntimeState
+ objects:Map<number,ResolvedEndpoints>
+ tags:Uint8Array;fromIds:(string|null)[];toIds:(string|null)[]
+}
 const endpointCode=(point:FlowEndpoint|null):number=>!point?0:point.kind==='slot'?1:point.kind==='frame'?2:point.kind==='object'?3:point.kind==='class'?4:point.id==='stdin'?5:point.id==='stdout'?6:7
 const endpointFromCode=(code:number,id:string|null|undefined):FlowEndpoint|null=>code===1?{kind:'slot',id:id!}:code===2?{kind:'frame',id:id!}:code===3?{kind:'object',id:id!}:code===4?{kind:'class',id:id!}:code===5?{kind:'io',id:'stdin'}:code===6?{kind:'io',id:'stdout'}:code===7?{kind:'io',id:'stderr'}:null
 const kinds:Partial<Record<GraphEdge['kind'],FlowKind>>={ARGUMENT_BIND:'argument',RECEIVER_BIND:'receiver',ASSIGN:'assignment',FIELD_WRITE:'local-field',STATIC_WRITE:'local-field',FIELD_READ:'field-read',STATIC_READ:'field-read',REFERENCE_BIND:'reference',ARRAY_READ:'array-read',ARRAY_WRITE:'array-write',RETURN:'return',INPUT_CONSUME:'input',OUTPUT:'output',THROW:'throw',UNWIND:'unwind',CATCH:'catch'}
@@ -35,24 +41,15 @@ export function createFlowCatalog(initialTrace?:TraceDocument):FlowCatalog {
  // History owns retained semantic prefixes. Derived endpoint records belong
  // only to the currently resolved graph, rather than multiplying across every
  // retained checkpoint/recent root after scrubbing.
- const resolvedCache=new Map<number,{from:FlowEndpoint|null;to:FlowEndpoint|null}>()
- // Streamed plans retain opaque endpoint IDs and packed kind tags, rather than
- // a DTO list and an object pair for every edge. Bit 6 also caches null/null.
- let endpointTags=new Uint8Array(0),endpointFromIds:(string|null)[]=[],endpointToIds:(string|null)[]=[]
- let currentPrefix:{trace:TraceDocument;cursor:number;length:number;state:RuntimeState}|undefined
- const restorePrefix=(trace:TraceDocument,cursor:number,length:number):RuntimeState=>{
-  const state=seek(trace,cursor)
-  resolvedCache.clear()
-  endpointTags=new Uint8Array(0);endpointFromIds=[];endpointToIds=[]
-  currentPrefix={trace,cursor,length,state}
-  return state
- }
- const stateAt=(cursor:number):RuntimeState|null=>{
+ let currentPrefix:PrefixResolution|undefined
+ const resolutionAt=(cursor:number):PrefixResolution|null=>{
   const trace=acceptedTrace
   if(!trace)return null
   const prefix=currentPrefix,length=trace.events.length
-  return prefix?.cursor===cursor&&prefix.trace===trace&&prefix.length===length?prefix.state:restorePrefix(trace,cursor,length)
+  if(prefix?.cursor===cursor&&prefix.trace===trace&&prefix.length===length)return prefix
+  return currentPrefix={trace,cursor,length,state:seek(trace,cursor),objects:new Map(),tags:new Uint8Array(0),fromIds:[],toIds:[]}
  }
+ const stateAt=(cursor:number):RuntimeState|null=>resolutionAt(cursor)?.state??null
  // Capture each supported edge's append-time value, and keep its event ordinal
  // beside the accepted graph's ordered edge vector. Keep opaque ID lookup for
  // selection without retaining a second edge DTO and per-event bucket.
@@ -89,9 +86,9 @@ export function createFlowCatalog(initialTrace?:TraceDocument):FlowCatalog {
   const rows=owner.kind==='frame'||owner.kind==='class'?owner.rows:owner.groups.flatMap(g=>g.rows)
   return rows.some(row=>row.slotId===point.id&&hasRecordedValuePort(row.value)&&(owner.kind==='frame'||row.port!==null)) // actual frame row windows are resolved by the planner
  }
- const formatted=(candidate:Candidate,scene:SceneModel,points=resolve(candidate,scene.cursor)):SceneFlow|null=>{
+ const formatted=(candidate:Candidate,scene:SceneModel,points=resolve(candidate,scene.cursor),includeText=true):SceneFlow|null=>{
   if(!points.to)return null
-  const value=candidate.value
+  const value=includeText?candidate.value:undefined
   const target=value?.kind==='reference'?scene.entities[value.objectId]:null
   const text=value?.kind==='reference'?target?`${target.title} #${'displayId'in target?target.displayId:'?'}`:'⟨not recorded⟩':value?valueText(value).text:null
   const prefix=candidate.kind==='input'?stateAt(scene.cursor)?.executionGraph:null
@@ -99,14 +96,14 @@ export function createFlowCatalog(initialTrace?:TraceDocument):FlowCatalog {
   return{id:candidate.edge.id,edgeIndex:candidate.edgeIndex,kind:candidate.kind,from:points.from,to:points.to,evidenceEventIds:[candidate.edge.eventId],evidenceSeqs:[candidate.seq],valueText:text,
     ...(consumer?{consumerSeq:consumer.consumerSeq}:{})}
  }
- const resolve=(candidate:Candidate,cursor:number,retain=true,cache?:Map<string,FlowEndpoint|null>):{from:FlowEndpoint|null;to:FlowEndpoint|null}=>{
-  const state=stateAt(cursor)
-  if(!state||candidate.seq>=cursor)return{from:null,to:null}
-  const prior=resolvedCache.get(candidate.edgeIndex);if(prior)return prior
-  const tag=endpointTags[candidate.edgeIndex]
+ const resolve=(candidate:Candidate,cursor:number,retain=true,cache?:Map<string,FlowEndpoint|null>,resolution=resolutionAt(cursor)):ResolvedEndpoints=>{
+  if(!resolution||candidate.seq>=cursor)return{from:null,to:null}
+  const {state,objects,tags,fromIds,toIds}=resolution
+  const prior=objects.get(candidate.edgeIndex);if(prior)return prior
+  const tag=tags[candidate.edgeIndex]
   if(tag){
-   const result={from:endpointFromCode((tag>>3)&7,endpointFromIds[candidate.edgeIndex]),to:endpointFromCode(tag&7,endpointToIds[candidate.edgeIndex])}
-   if(retain)resolvedCache.set(candidate.edgeIndex,result)
+   const result={from:endpointFromCode((tag>>3)&7,fromIds[candidate.edgeIndex]),to:endpointFromCode(tag&7,toIds[candidate.edgeIndex])}
+   if(retain)objects.set(candidate.edgeIndex,result)
    return result
   }
   const prefix=state.executionGraph
@@ -129,24 +126,26 @@ export function createFlowCatalog(initialTrace?:TraceDocument):FlowCatalog {
   if(from?.kind==='slot'&&from.id.startsWith('return:')){const id=from.id.slice('return:'.length),invocation=prefix.invocations[id];from=invocation?.returnValueId&&invocation.returnValueId===edge.from&&state.frames[id]?{kind:'frame',id}:null}
   if(from?.id===to?.id&&from?.kind===to?.kind)from=null
   const result={from:from??null,to:to??null}
-  if(retain)resolvedCache.set(candidate.edgeIndex,result)
+  if(retain)objects.set(candidate.edgeIndex,result)
   else{
-   if(candidate.edgeIndex>=endpointTags.length){const tags=new Uint8Array(Math.max(indexedEdges,candidate.edgeIndex+1));tags.set(endpointTags);endpointTags=tags}
-   endpointFromIds[candidate.edgeIndex]=result.from?.id??null;endpointToIds[candidate.edgeIndex]=result.to?.id??null
-   endpointTags[candidate.edgeIndex]=64|(endpointCode(result.from)<<3)|endpointCode(result.to)
+   // Bit 6 marks a resolved entry, including the null/null pair.
+   if(candidate.edgeIndex>=tags.length){const expanded=new Uint8Array(indexedEdges);expanded.set(tags);resolution.tags=expanded}
+   fromIds[candidate.edgeIndex]=result.from?.id??null;toIds[candidate.edgeIndex]=result.to?.id??null
+   resolution.tags[candidate.edgeIndex]=64|(endpointCode(result.from)<<3)|endpointCode(result.to)
   }
   return result
  }
- // Public snapshots and repeated plans share one evaluated immutable cut.
- // A different scene or accepted edge boundary replaces that cache; retained
- // caller snapshots remain independent of later replay and graph extension.
- function* iterate(cursor:number,scene:SceneModel,retain:boolean,edgeLimit:number):IterableIterator<RecordedFlow>{
+ // Replanning reuses packed endpoints at this prefix. Only callers of the
+ // explicit snapshot API need a resident array of full flow records.
+ function* iterate(cursor:number,scene:SceneModel,retain:boolean,edgeLimit:number,textMode:'all'|'returns'):IterableIterator<RecordedFlow>{
   lastScene=scene
+  const resolution=resolutionAt(cursor),boundary=lowerBound(cursor,edgeLimit)
   const endpoints=new Map<string,FlowEndpoint|null>()
-  for(let index=0;index<edgeLimit&&edgeEventOrdinals[index]<cursor;index++){
+  for(let index=0;index<boundary;index++){
    const candidate=candidateAt(index)
    if(!candidate)continue
-   const points=resolve(candidate,cursor,retain,endpoints),flow=formatted(candidate,scene,points)
+   const points=resolve(candidate,cursor,retain,endpoints,resolution)
+   const flow=formatted(candidate,scene,points,textMode==='all'||candidate.kind==='return')
    yield flow??{id:candidate.edge.id,edgeIndex:candidate.edgeIndex,kind:candidate.kind,from:points.from,to:points.to,evidenceEventIds:[candidate.edge.eventId],evidenceSeqs:[candidate.seq],valueText:null}
   }
  }
@@ -214,14 +213,13 @@ export function createFlowCatalog(initialTrace?:TraceDocument):FlowCatalog {
   prefix(cursor,scene){
    lastScene=scene
    if(prefixCache?.scene===scene&&prefixCache.cursor===cursor&&prefixCache.indexedEdges===indexedEdges)return prefixCache.items
-   const result=Object.freeze([...iterate(cursor,scene,true,indexedEdges)]);prefixCache={scene,cursor,indexedEdges,items:result};return result
+   const result=Object.freeze([...iterate(cursor,scene,true,indexedEdges,'all')]);prefixCache={scene,cursor,indexedEdges,items:result};return result
   },
-  iteratePrefix(cursor,scene){
+  iteratePrefix(cursor,scene,textMode='all'){
    lastScene=scene
    if(prefixCache?.scene===scene&&prefixCache.cursor===cursor&&prefixCache.indexedEdges===indexedEdges)return prefixCache.items
-   const items=Object.freeze([...iterate(cursor,scene,false,indexedEdges)])
-   prefixCache={scene,cursor,indexedEdges,items}
-   return items
+   prefixCache=undefined
+   return{[Symbol.iterator]:iterate.bind(null,cursor,scene,false,indexedEdges,textMode)}
   },
   bundles({cursor,scene,exclude}){
    lastScene=scene;const groups=new Map<string,FlowBundle>()

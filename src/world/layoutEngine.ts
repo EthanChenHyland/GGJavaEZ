@@ -3,7 +3,7 @@ import type { TraceEvent, RuntimeSlot } from '../contracts/runtime';
 import { arrayElementSlotId } from '../contracts/runtime';
 import type { ClusterKey, LayoutState, WorldAnchor, WorldBounds, Vec3, PlacementInfo, Region, Ownership } from '../contracts/world';
 import { world as worldLayoutTokens } from '../theme/tokens';
-import { persistentAppend, persistentPut, persistentRecord } from '../runtime/storage';
+import { freezeValue, persistentAppend, persistentPut, persistentRecord } from '../runtime/storage';
 import {ownershipObservation} from './recordedOwnership';
 import {firstObjectPresentation,compactLibraryFace} from './firstObjectPresentation';
 import {createClusterMembershipIndex} from './clusterMemberships';
@@ -16,6 +16,11 @@ export interface LayoutEngine {
     readonly state: LayoutState;
 }
 const emptyPorts: WorldAnchor['ports'] = Object.freeze({});
+
+/** Keep single observations in a frozen native array; promote on the second witness. */
+function appendPlacementHistory<T>(history: readonly T[] | undefined, witness: T): readonly T[] {
+    return history ? persistentAppend(history as T[], witness) : freezeValue([witness]);
+}
 
 function boundsOf(anchors: readonly WorldAnchor[]): WorldBounds | null {
     if (!anchors.length)
@@ -250,16 +255,17 @@ export function createLayoutEngine(t: WorldLayoutTokens = worldLayoutTokens): La
                     const index = ['stdin', 'stdout', 'stderr'].indexOf(channel), position: Vec3 = [t.io.x, t.io.y[index], t.io.z];
                     add({ entityId: channel, region: 'io', position, size: t.io.size as unknown as Vec3, ports: emptyPorts, bodyPort: [position[0], position[1], position[2] + t.io.size[2] / 2] }, event.seq, channel, '', undefined);
                 }
-                const observation=ownershipObservation(event);
-                if(observation&&placement[observation.id]){
-                    const entry=placement[observation.id],history=(entry.ownershipHistory??[]) as {seq:number;value:Ownership}[];
-                    if(history.at(-1)?.value!==observation.value)placement=persistentPut(placement,observation.id,{...entry,ownershipHistory:persistentAppend(history,{seq:observation.seq,value:observation.value})});
+                const observation = ownershipObservation(event);
+                if (observation && placement[observation.id]) {
+                    const entry = placement[observation.id], history = entry.ownershipHistory;
+                    if (history?.at(-1)?.value !== observation.value)
+                        placement = persistentPut(placement, observation.id, { ...entry, ownershipHistory: appendPlacementHistory(history, { seq: observation.seq, value: observation.value }) });
                 }
-                if(event.type==='EXECUTION_FACT'&&event.fact.kind==='enter'){
-                    const entry=placement[event.fact.invocationId],method=entry?.method;
-                    if(method&&method.descriptors?.at(-1)?.descriptor!==event.fact.method.descriptor){
-                        const descriptors=(method.descriptors??[]) as {seq:number;owner:string;name:string;descriptor:string}[];
-                        placement=persistentPut(placement,event.fact.invocationId,{...entry,method:{...method,descriptors:persistentAppend(descriptors,{seq:event.seq,...event.fact.method})}});
+                if (event.type === 'EXECUTION_FACT' && event.fact.kind === 'enter') {
+                    const entry = placement[event.fact.invocationId], method = entry?.method;
+                    if (method && method.descriptors?.at(-1)?.descriptor !== event.fact.method.descriptor) {
+                        const descriptors = appendPlacementHistory(method.descriptors, { seq: event.seq, ...event.fact.method });
+                        placement = persistentPut(placement, event.fact.invocationId, { ...entry, method: { ...method, descriptors } });
                     }
                 }
                 memberships.observe(event,placement,(id,entry)=>{placement=persistentPut(placement,id,entry)});
