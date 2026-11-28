@@ -129,3 +129,7 @@ The clean release production build completed with **72,470 bytes gzip** for the 
 | Final release context and lifecycle controls | PASS, 20 replacement Runs, 50 tier round trips, and 15 recoveries per tier in the same document. [Lifecycle report](PASS-6-SOAK.md) |
 
 The visual check compared the current Hero, narrow Focus, Dense and Cinematic Focus captures next to Pass 5 and the supplied references. The setter mutation, highlighted source, stack and heap depth, Focus Inspector and the main connector are preserved. Dense manual viewpoints still show peripheral clipping and long secondary routes, as recorded in Pass 5. The Pass 6 changes address resource ownership and computation. [Release Dense capture](../../../test-results/reference-pass6/release/fixed/raw/browser-world-dense-interactive-1440x900.png) · [Matched two-tier captures](../../../test-results/reference-pass6/gpu-driver/static-playwright/)
+
+## Pass 6.1 follow-up
+
+The focused remediation repeated the release measurements on the same Chrome patch and traced the native action boundary through actual DOM commit and browser frames. It reduced generated layout and Flow retention and rechecked the published visual and lifecycle cuts. The Pass 6 tables above remain the historical release evidence. [Pass 6.1 measurements and remaining gate failures](PASS-6_1-REMEDIATION.md)
