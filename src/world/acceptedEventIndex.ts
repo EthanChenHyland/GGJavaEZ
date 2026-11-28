@@ -5,25 +5,38 @@ export interface AcceptedEventIndex {
  readonly length:number
  accept(events:readonly TraceEvent[],from:number):AcceptedEventIndex
  get(id:string):TraceEvent|undefined
+ at(ordinal:number):TraceEvent|undefined
 }
 
+const recordedIdPrefix='jvm:event:'
+
 export function createAcceptedEventIndex():AcceptedEventIndex {
- const byId=new Map<string,TraceEvent>()
- let length=0
+ // The recorder's ordinal IDs can use the accepted witness vector directly.
+ // Opaque or noncanonical IDs keep their exact identity in the secondary map.
+ const ordered:TraceEvent[]=[]
+ const opaque=new Map<string,TraceEvent>()
+ const get=(id:string)=>{
+  const event=id.startsWith(recordedIdPrefix)?ordered[Number(id.slice(recordedIdPrefix.length))]:undefined
+  return event?.eventId===id?event:opaque.get(id)
+ }
  const invalid=()=>new Error('Presentation event index requires unique event IDs and contiguous normalized ordinals')
  const index:AcceptedEventIndex=Object.freeze({
-  get length(){return length},
-  get:(id:string)=>byId.get(id),
+  get length(){return ordered.length},
+  get,
+  at:(ordinal:number)=>ordered[ordinal],
   accept(events:readonly TraceEvent[],from:number){
+   const length=ordered.length
    if(!Number.isSafeInteger(from)||from<0||from>length||events.length<from)throw invalid()
-   if(from&&byId.get(events[from-1].eventId)?.seq!==from-1)throw invalid()
+   if(from&&ordered[from-1]?.eventId!==events[from-1].eventId)throw invalid()
    const incoming=new Set<string>()
    let fork=false
    // A lagging reader may admit a prefix already indexed by the other reader.
    // Validate its exact witnesses without duplicating the retained map.
    for(let i=from;i<events.length;i++){
-    const event=events[i],prior=byId.get(event.eventId)
-    if(event.seq!==i||typeof event.eventId!=='string'||!event.eventId||incoming.has(event.eventId)||prior&&prior.seq<from)throw invalid()
+    const event=events[i]
+    if(event.seq!==i||typeof event.eventId!=='string'||!event.eventId||incoming.has(event.eventId))throw invalid()
+    const prior=get(event.eventId)
+    if(prior&&prior.seq<from)throw invalid()
     if(i<length&&(prior!==event||prior.seq!==i))fork=true
     incoming.add(event.eventId)
    }
@@ -31,13 +44,15 @@ export function createAcceptedEventIndex():AcceptedEventIndex {
     // Mutable normalized fixtures may replace unconsumed event objects. Keep
     // this reader's admitted witnesses, then give its new branch a private map.
     // The other reader's lookup and already-published snapshots stay unchanged.
-    const branch:TraceEvent[]=[]
-    for(const event of byId.values()){if(event.seq>=from)break;branch.push(event)}
+    const branch=ordered.slice(0,from)
     for(let i=from;i<events.length;i++)branch.push(events[i])
     return createAcceptedEventIndex().accept(branch,0)
    }
-   for(let i=length;i<events.length;i++)byId.set(events[i].eventId,events[i])
-   length=Math.max(length,events.length)
+   for(let i=length;i<events.length;i++){
+    const event=events[i]
+    ordered.push(event)
+    if(event.eventId!==recordedIdPrefix+i)opaque.set(event.eventId,event)
+   }
    return index
   },
  })

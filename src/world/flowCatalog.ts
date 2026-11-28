@@ -35,6 +35,7 @@ interface PrefixResolution {
 const endpointCode=(point:FlowEndpoint|null):number=>!point?0:point.kind==='slot'?1:point.kind==='frame'?2:point.kind==='object'?3:point.kind==='class'?4:point.id==='stdin'?5:point.id==='stdout'?6:7
 const endpointFromCode=(code:number,id:string|null|undefined):FlowEndpoint|null=>code===1?{kind:'slot',id:id!}:code===2?{kind:'frame',id:id!}:code===3?{kind:'object',id:id!}:code===4?{kind:'class',id:id!}:code===5?{kind:'io',id:'stdin'}:code===6?{kind:'io',id:'stdout'}:code===7?{kind:'io',id:'stderr'}:null
 const kinds:Partial<Record<GraphEdge['kind'],FlowKind>>={ARGUMENT_BIND:'argument',RECEIVER_BIND:'receiver',ASSIGN:'assignment',FIELD_WRITE:'local-field',STATIC_WRITE:'local-field',FIELD_READ:'field-read',STATIC_READ:'field-read',REFERENCE_BIND:'reference',ARRAY_READ:'array-read',ARRAY_WRITE:'array-write',RETURN:'return',INPUT_CONSUME:'input',OUTPUT:'output',THROW:'throw',UNWIND:'unwind',CATCH:'catch'}
+const edgeIdSeparator=':edge:'
 /** Complete recorded adjacency is independent of drawable-flow filtering; all IDs are looked up explicitly. */
 export function createFlowCatalog(initialTrace?:TraceDocument):FlowCatalog {
  let graph:ExecutionGraph|null=null,acceptedTrace:TraceDocument|null=null,indexedEvents=0,indexedEdges=0,lastScene:SceneModel|null=null
@@ -55,7 +56,7 @@ export function createFlowCatalog(initialTrace?:TraceDocument):FlowCatalog {
  // selection without retaining a second edge DTO and per-event bucket.
  let eventIndex:AcceptedEventIndex|undefined=initialTrace?acceptedEventIndex(initialTrace):undefined
  const events={get:(id:string)=>{const event=eventIndex?.get(id);return event&&event.seq<indexedEvents?event:undefined}}
- const byId=new Map<string,number>(), capturedValues:(RuntimeValue|undefined)[]=[]
+ const opaqueEdgeIndices=new Map<string,number>(), capturedValues:(RuntimeValue|undefined)[]=[]
  let edgeEventOrdinals=new Uint32Array(0)
  const lowerBound=(cursor:number,limit=indexedEdges)=>{
   let low=0,high=limit
@@ -65,6 +66,19 @@ export function createFlowCatalog(initialTrace?:TraceDocument):FlowCatalog {
    else high=middle
   }
   return low
+ }
+ const edgeIndexOf=(id:string):number|undefined=>{
+  const opaque=opaqueEdgeIndices.get(id)
+  const separator=id.lastIndexOf(edgeIdSeparator)
+  const event=separator<0?undefined:events.get(id.slice(0,separator))
+  if(!event||!graph)return opaque
+  // Reducer IDs lead back to the emitting event. Verify the exact edge in
+  // that ordinal range and preserve the last match for opaque fixtures too.
+  for(let index=lowerBound(event.seq+1)-1;index>=0&&edgeEventOrdinals[index]===event.seq;index--){
+   const edge=graph.edges[index]
+   if(edge.id===id&&kinds[edge.kind])return Math.max(opaque??index,index)
+  }
+  return opaque
  }
  let prefixCache:{scene:SceneModel;cursor:number;indexedEdges:number;items:readonly RecordedFlow[]}|undefined
  const physical=(id:string,state:RuntimeState):FlowEndpoint|null=>{
@@ -111,7 +125,7 @@ export function createFlowCatalog(initialTrace?:TraceDocument):FlowCatalog {
   const edge=candidate.edge
   let from:FlowEndpoint|null,to:FlowEndpoint|null
   if(edge.kind==='RETURN'){
-   const returned=recordedReturnDestination(prefix,edge,events.get(edge.eventId)!,events)
+   const returned=recordedReturnDestination(prefix,edge,eventIndex!.at(candidate.seq)!,events)
    from=returned&&state.frames[returned.frameId]?{kind:'frame',id:returned.frameId}:null
    to=returned?{kind:'slot',id:returned.destination.id}:null
   }else if(edge.kind==='FIELD_READ'||edge.kind==='STATIC_READ'||edge.kind==='ARRAY_READ'||edge.kind==='INPUT_CONSUME'){
@@ -119,7 +133,7 @@ export function createFlowCatalog(initialTrace?:TraceDocument):FlowCatalog {
    const storage=consumingWriteDestination(prefix,edge.to,events)
    to=storage?{kind:'slot',id:storage.id}:null
   }else{
-   const endpoints=graphTransitionEndpoints(events.get(edge.eventId)!,edge,state,prefix,cache)
+   const endpoints=graphTransitionEndpoints(eventIndex!.at(candidate.seq)!,edge,state,prefix,cache)
    from=endpoints.from??(edge.evidence==='unknown'?null:physical(edge.originSlotId??edge.from,state))
    to=endpoints.to??physical(edge.to,state)
   }
@@ -144,7 +158,8 @@ export function createFlowCatalog(initialTrace?:TraceDocument):FlowCatalog {
    const candidate=candidateAt(index)
    if(!candidate)continue
    const points=resolve(candidate,cursor,retain,endpoints,resolution)
-   const flow=formatted(candidate,scene,points,textMode==='all'||candidate.kind==='return',resolution)
+   const flow=textMode==='all'||candidate.kind==='return'||candidate.kind==='input'
+    ?formatted(candidate,scene,points,textMode==='all'||candidate.kind==='return',resolution):null
    yield flow??{id:candidate.edge.id,edgeIndex:candidate.edgeIndex,kind:candidate.kind,from:points.from,to:points.to,evidenceEventIds:[candidate.edge.eventId],evidenceSeqs:[candidate.seq],valueText:null}
   }
  }
@@ -156,7 +171,7 @@ export function createFlowCatalog(initialTrace?:TraceDocument):FlowCatalog {
    const indices=Object.hasOwn(record,id)?record[id]:undefined
    if(!indices)continue
    let lo=0,hi=indices.length
-   while(lo<hi){const mid=(lo+hi)>>>1,seq=events.get(graph.edges[indices[mid]].eventId)!.seq;if(seq<cursor)lo=mid+1;else hi=mid}
+   while(lo<hi){const mid=(lo+hi)>>>1,seq=edgeEventOrdinals[indices[mid]];if(seq<cursor)lo=mid+1;else hi=mid}
    for(let i=Math.max(0,lo-tail);i<lo;i++)result.add(indices[i])
   }
  }
@@ -184,7 +199,9 @@ export function createFlowCatalog(initialTrace?:TraceDocument):FlowCatalog {
     edgeEventOrdinals[indexedEdges]=event.seq
     if(!kind)continue
     capturedValues[indexedEdges]=next.values[edge.from]?.value??next.values[edge.to]?.value??(event.type==='EXECUTION_FACT'&&'value'in event.fact?event.fact.value:undefined)
-    byId.set(edge.id,indexedEdges)
+    const separator=edge.id.lastIndexOf(edgeIdSeparator)
+    if(separator<0||edge.id.slice(0,separator)!==event.eventId)
+     opaqueEdgeIndices.set(edge.id,indexedEdges)
    }
   },
   query({cursor,scene,priority,limit}){
@@ -192,7 +209,7 @@ export function createFlowCatalog(initialTrace?:TraceDocument):FlowCatalog {
    if(limit<=0)return[]
    const tiers=[priority.selectedIds,priority.focusedIds,priority.currentIds],seen=new Set<number>(),result:SceneFlow[]=[]
    const add=(indices:Iterable<number>)=>{for(const index of[...indices].sort((a,b)=>b-a)){if(seen.has(index))continue;seen.add(index);const candidate=candidateAt(index);if(candidate&&candidate.seq<cursor&&drawable(candidate,scene)){const flow=formatted(candidate,scene);if(flow)result.push(flow)}if(result.length>=limit)return}}
-   for(const ids of tiers){const indices=new Set<number>();for(const id of ids){const edgeIndex=byId.get(id);if(edgeIndex!==undefined)indices.add(edgeIndex)}adjacency(ids,indices,128,cursor);add(indices);if(result.length>=limit)return result.slice(0,limit)}
+   for(const ids of tiers){const indices=new Set<number>();for(const id of ids){const edgeIndex=edgeIndexOf(id);if(edgeIndex!==undefined)indices.add(edgeIndex)}adjacency(ids,indices,128,cursor);add(indices);if(result.length>=limit)return result.slice(0,limit)}
    const boundary=lowerBound(cursor)
    add(Array.from({length:Math.min(256,boundary)},(_,i)=>boundary-1-i))
    return result.slice(0,Math.max(0,limit))

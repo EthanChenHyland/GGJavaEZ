@@ -34,6 +34,19 @@ it('validates the whole envelope before publishing any new witness and can recov
  expect(index.get(trace.events[2].eventId)).toBe(trace.events[2])
 })
 
+it('matches ordinal and opaque IDs exactly even when their numeric spellings overlap',()=>{
+ const {events}=recording()
+ const mixed=events.map((event,seq)=>({...event,eventId:['jvm:event:0','jvm:event:00','jvm:event:1'][seq]}))
+ const index=createAcceptedEventIndex().accept(mixed,0)
+ for(const event of mixed){
+  expect(index.get(event.eventId)).toBe(event)
+  expect(index.at(event.seq)).toBe(event)
+ }
+ expect(index.get('jvm:event: 0')).toBeUndefined()
+ expect(index.get('jvm:event:2')).toBeUndefined()
+ expect(index.at(mixed.length)).toBeUndefined()
+})
+
 it('allows lagging readers without shrinking the shared index or exposing their future suffix',()=>{
  const trace=recording(),shared=acceptedEventIndex(trace)
  const ahead=createRecordedReferenceBindings(trace.demoId,shared),behind=createRecordedReferenceBindings(trace.demoId,shared)

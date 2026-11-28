@@ -7,6 +7,24 @@ import { createLayoutEngine } from './layoutEngine'
 import { createSceneProjector } from './sceneProjector'
 import { createFlowCatalog } from './flowCatalog'
 
+it('prioritizes an exact edge selection from either the event range or the opaque ID index',()=>{
+ const raw=generateRawTrace({seed:42,rawEvents:200,provenance:true})
+ const {trace}=normalizeTrace(raw.rawEvents,raw.manifest,{status:'complete',exitCode:0,diagnostic:null})
+ const state=seek(trace,trace.events.length),graph=state.executionGraph!
+ const layout=createLayoutEngine();layout.append(trace.events)
+ const scene=createSceneProjector(trace).project(state,layout.state,{liveHead:trace.events.length,sessionEnded:true,pausedAtLiveHead:false,recording:{state:'FULL',reason:null,budget:null,lastRecordedSeq:null,executionContinued:false}})
+ const priority={selectedIds:new Set<string>(),focusedIds:new Set<string>(),currentIds:new Set<string>()}
+ const catalog=createFlowCatalog();catalog.extend(graph,trace)
+ const candidate=catalog.query({cursor:scene.cursor,scene,priority,limit:3})[2]!
+ expect(candidate.id).toContain(':edge:')
+ for(const id of [candidate.id,'opaque/selected:edge:suffix']){
+  const selected=createFlowCatalog()
+  const edges=graph.edges.map((edge,index)=>index===candidate.edgeIndex?{...edge,id}:edge)
+  selected.extend({...graph,edges},trace)
+  expect(selected.query({cursor:scene.cursor,scene,priority:{...priority,selectedIds:new Set([id])},limit:1})).toEqual([{...candidate,id}])
+ }
+})
+
 it.each(['constructor','hasOwnProperty','__defineGetter__','__defineSetter__','__lookupGetter__','__lookupSetter__','__proto__','toString','toLocaleString','valueOf','isPrototypeOf','propertyIsEnumerable'])('ignores inherited adjacency for the opaque ID %s',id=>{
  const raw=generateRawTrace({seed:42,rawEvents:20,provenance:true}),trace=normalizeTrace(raw.rawEvents,raw.manifest,{status:'complete',exitCode:0,diagnostic:null}).trace
  const state=seek(trace,trace.events.length),graph=state.executionGraph!
