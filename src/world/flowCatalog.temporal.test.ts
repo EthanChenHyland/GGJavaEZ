@@ -184,3 +184,31 @@ it('resumes a streamed return after a rewind without adopting the other cursorâ€
  expect(rewound.find(flow=>flow.kind==='return')?.to).toBeNull()
  expect([first.value,...Array.from({[Symbol.iterator]:()=>active})]).toEqual(expected)
 })
+
+it('consumes a delayed cut without replacing the current Inspector evidence scene',()=>{
+ const trace=recording(),layout=createLayoutEngine();layout.append(trace.events)
+ const projector=createSceneProjector(trace),catalog=createFlowCatalog();catalog.extend(seek(trace,trace.events.length).executionGraph!,trace)
+ const write=trace.events.find(event=>event.type==='EXECUTION_FACT'&&event.fact.kind==='write'&&event.fact.origin.kind==='call_result')!
+ const context={sessionEnded:false,pausedAtLiveHead:false,liveHead:trace.events.length,recording:{state:'FULL' as const,reason:null,budget:null,lastRecordedSeq:null,executionContinued:false}}
+ const start=projector.project(seek(trace,0),layout.state,context),delayed=catalog.iteratePrefix(0,start)
+ const state=seek(trace,write.seq+1),current=projector.project(state,layout.state,context)
+ const snapshot=catalog.prefix(current.cursor,current),returned=snapshot.find(flow=>flow.kind==='return'&&flow.to)!
+ const watched=state.executionGraph!.edges[returned.edgeIndex].to
+ const before=catalog.recordedProvenanceOf(watched,current.cursor)
+ expect(before.find(edge=>edge.edgeId===returned.id)?.spatial.drawable).toBe(true)
+ expect([...delayed]).toEqual([])
+ expect(catalog.recordedProvenanceOf(watched,current.cursor)).toEqual(before)
+})
+
+it('plans captions for returns consistently when an eager flow snapshot exists',()=>{
+ const trace=recording(),layout=createLayoutEngine();layout.append(trace.events)
+ const write=trace.events.find(event=>event.type==='EXECUTION_FACT'&&event.fact.kind==='write'&&event.fact.origin.kind==='call_result')!
+ const state=seek(trace,write.seq+1),catalog=createFlowCatalog();catalog.extend(seek(trace,trace.events.length).executionGraph!,trace)
+ const scene=createSceneProjector(trace).project(state,layout.state,{sessionEnded:false,pausedAtLiveHead:false,liveHead:trace.events.length,recording:{state:'FULL',reason:null,budget:null,lastRecordedSeq:null,executionContinued:false}})
+ const streamed=[...catalog.iteratePrefix(scene.cursor,scene,'returns')]
+ const eager=catalog.prefix(scene.cursor,scene)
+ expect(eager.some(flow=>flow.kind!=='return'&&flow.valueText!==null)).toBe(true)
+ expect(streamed.find(flow=>flow.kind==='return')?.valueText).toBe('7')
+ expect([...catalog.iteratePrefix(scene.cursor,scene,'returns')]).toEqual(streamed)
+ expect(catalog.prefix(scene.cursor,scene)).toBe(eager)
+})

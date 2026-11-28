@@ -86,12 +86,12 @@ export function createFlowCatalog(initialTrace?:TraceDocument):FlowCatalog {
   const rows=owner.kind==='frame'||owner.kind==='class'?owner.rows:owner.groups.flatMap(g=>g.rows)
   return rows.some(row=>row.slotId===point.id&&hasRecordedValuePort(row.value)&&(owner.kind==='frame'||row.port!==null)) // actual frame row windows are resolved by the planner
  }
- const formatted=(candidate:Candidate,scene:SceneModel,points=resolve(candidate,scene.cursor),includeText=true):SceneFlow|null=>{
+ const formatted=(candidate:Candidate,scene:SceneModel,points=resolve(candidate,scene.cursor),includeText=true,resolution?:PrefixResolution|null):SceneFlow|null=>{
   if(!points.to)return null
   const value=includeText?candidate.value:undefined
   const target=value?.kind==='reference'?scene.entities[value.objectId]:null
   const text=value?.kind==='reference'?target?`${target.title} #${'displayId'in target?target.displayId:'?'}`:'⟨not recorded⟩':value?valueText(value).text:null
-  const prefix=candidate.kind==='input'?stateAt(scene.cursor)?.executionGraph:null
+  const prefix=candidate.kind==='input'?(resolution??resolutionAt(scene.cursor))?.state.executionGraph:null
   const consumer=prefix?consumingWrite(prefix,candidate.edge.to,events):null
   return{id:candidate.edge.id,edgeIndex:candidate.edgeIndex,kind:candidate.kind,from:points.from,to:points.to,evidenceEventIds:[candidate.edge.eventId],evidenceSeqs:[candidate.seq],valueText:text,
     ...(consumer?{consumerSeq:consumer.consumerSeq}:{})}
@@ -138,14 +138,13 @@ export function createFlowCatalog(initialTrace?:TraceDocument):FlowCatalog {
  // Replanning reuses packed endpoints at this prefix. Only callers of the
  // explicit snapshot API need a resident array of full flow records.
  function* iterate(cursor:number,scene:SceneModel,retain:boolean,edgeLimit:number,textMode:'all'|'returns'):IterableIterator<RecordedFlow>{
-  lastScene=scene
   const resolution=resolutionAt(cursor),boundary=lowerBound(cursor,edgeLimit)
   const endpoints=new Map<string,FlowEndpoint|null>()
   for(let index=0;index<boundary;index++){
    const candidate=candidateAt(index)
    if(!candidate)continue
    const points=resolve(candidate,cursor,retain,endpoints,resolution)
-   const flow=formatted(candidate,scene,points,textMode==='all'||candidate.kind==='return')
+   const flow=formatted(candidate,scene,points,textMode==='all'||candidate.kind==='return',resolution)
    yield flow??{id:candidate.edge.id,edgeIndex:candidate.edgeIndex,kind:candidate.kind,from:points.from,to:points.to,evidenceEventIds:[candidate.edge.eventId],evidenceSeqs:[candidate.seq],valueText:null}
   }
  }
@@ -217,8 +216,9 @@ export function createFlowCatalog(initialTrace?:TraceDocument):FlowCatalog {
   },
   iteratePrefix(cursor,scene,textMode='all'){
    lastScene=scene
-   if(prefixCache?.scene===scene&&prefixCache.cursor===cursor&&prefixCache.indexedEdges===indexedEdges)return prefixCache.items
-   prefixCache=undefined
+   if(prefixCache?.scene===scene&&prefixCache.cursor===cursor&&prefixCache.indexedEdges===indexedEdges){
+    if(textMode==='all')return prefixCache.items
+   }else prefixCache=undefined
    return{[Symbol.iterator]:iterate.bind(null,cursor,scene,false,indexedEdges,textMode)}
   },
   bundles({cursor,scene,exclude}){
