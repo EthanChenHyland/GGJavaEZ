@@ -133,3 +133,7 @@ The visual check compared the current Hero, narrow Focus, Dense and Cinematic Fo
 ## Pass 6.1 follow-up
 
 The focused remediation repeated the release measurements on the same Chrome patch and traced the native action boundary through actual DOM commit and browser frames. It reduced generated layout and Flow retention and rechecked the published visual and lifecycle cuts. The Pass 6 tables above remain the historical release evidence. [Pass 6.1 measurements and remaining gate failures](PASS-6_1-REMEDIATION.md)
+
+## Pass 6.2 follow-up
+
+The event-range lookup and immutable layout and scene catalogs brought the 20k generated presentation ratio to 23.15%. The 200 and 5k ratios remained at 150.13% and 28.67%. The fixed native run completed all ten stages and passed 25 of 27 browser gates. Seek median was 66.57 ms against 55 ms, and Home p95 was 155.21 ms against 152 ms. The standalone Seek p95 miss and the full run’s passing Seek tail remain in the evidence. Pass 6.2 remains **NOT READY**. [Pass 6.2 fixed results, controls and remaining blockers](PASS-6_2-FINAL-BLOCKERS.md)

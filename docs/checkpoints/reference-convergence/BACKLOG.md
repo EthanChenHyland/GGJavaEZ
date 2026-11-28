@@ -92,3 +92,9 @@ E01 is resolved for instrumented Run and Debug on the tested JDK 17 and 26 insta
 P01 now has separate evidence for native action dispatch, DOM commit, presentation and camera work, the gated two-frame composition, and full settle. The stock replay crossed the seek p95 and Home p95 limits on identical assets. The final full gate passed 26 of 27 browser checks, including seek p95, Focus p95 and Home p95. The seek median remains at 66.02 ms against 55 ms. P02's generated presentation footprint is smaller. The final ratios are 164.10%, 36.34% and 30.30% against 25% each. The small first-use probe identifies V8 compilation and feedback metadata as a substantial part of the measured heap growth. Keep this instrumentation boundary visible when investigating the remaining projector, scene and route costs. [Pass 6.1 remediation](PASS-6_1-REMEDIATION.md)
 
 **NOT READY.** Qualify the remaining action and presentation gates before independent review. Carry the pre-existing connector-hover misses and the known peripheral Dense and forensic clipping into that review.
+
+### Pass 6.2 checkpoint
+
+P01 still has a Seek median miss of 66.57 ms against 55 ms. The full native run also measured Home p95 at 155.21 ms against 152 ms. Seek p95, Focus p95 and all five orbit viewports passed in that run. P02’s 20k case passed at 23.15%. The 200 and 5k cases remain over 25%, at 150.13% and 28.67%. The first-use control found V8 code growth after all presentation owners were collected. The mixed lifecycle regression and both graphics tiers passed their targeted checks. [Pass 6.2 checkpoint](PASS-6_2-FINAL-BLOCKERS.md)
+
+**NOT READY.** Resolve the remaining fixed gate misses before opening the independent audit. Keep the static and virtualized array connector-hover misses recorded as pre-existing.
