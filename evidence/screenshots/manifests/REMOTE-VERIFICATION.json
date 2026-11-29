@@ -1,0 +1,237 @@
+{
+  "verified_main_checkout": "4abd85fb18ea9af80aa10a1c6f64485e4793f3cf",
+  "fresh_clone_empty_lfs_cache": true,
+  "lfs_checkout_paths": 29133,
+  "unique_lfs_objects": 29115,
+  "unique_lfs_bytes": 23499501591,
+  "largest_lfs_bytes": 1073741824,
+  "archive_extracted_files": 84322,
+  "source_commit_fast_forwarded": "46d4f7de12f2dcf643a9760627dfc624cb0e2d0d",
+  "infrastructure_commit": "05996cb8b446fc5be2dd3609b651c78b995ba854",
+  "image_batches": [
+    {
+      "batch": "historical-01",
+      "commit": "15fb86f162526faf78c6f7f9b7d75268d60444e8",
+      "message": "archive: preserve GGJavaEZ screenshots historical-01",
+      "files": 445,
+      "bytes": 68019383,
+      "remote_objects_verified": 445
+    },
+    {
+      "batch": "phase5-01",
+      "commit": "687c5260a770e9c75cc3d3e5bed60d5cb2dd445a",
+      "message": "archive: preserve GGJavaEZ screenshots phase5-01",
+      "files": 570,
+      "bytes": 115261732,
+      "remote_objects_verified": 570
+    },
+    {
+      "batch": "phase5_5-01",
+      "commit": "3853c0213b0f3c193eecd501698de927d658e84c",
+      "message": "archive: preserve GGJavaEZ screenshots phase5_5-01",
+      "files": 2000,
+      "bytes": 153533304,
+      "remote_objects_verified": 2000
+    },
+    {
+      "batch": "phase5_5-02",
+      "commit": "8ed576fcdd90863ce2107292046689af1d1db747",
+      "message": "archive: preserve GGJavaEZ screenshots phase5_5-02",
+      "files": 1198,
+      "bytes": 98196392,
+      "remote_objects_verified": 1198
+    },
+    {
+      "batch": "reference-exact-01",
+      "commit": "371bc89f78e4d275ac4ba95206f193e017100082",
+      "message": "archive: preserve GGJavaEZ screenshots reference-exact-01",
+      "files": 1960,
+      "bytes": 838290076,
+      "remote_objects_verified": 1960
+    },
+    {
+      "batch": "reference-exact-02",
+      "commit": "f18ad2aa549171c3c45e843ac1de449d0aad9785",
+      "message": "archive: preserve GGJavaEZ screenshots reference-exact-02",
+      "files": 1890,
+      "bytes": 838704677,
+      "remote_objects_verified": 1890
+    },
+    {
+      "batch": "reference-exact-03",
+      "commit": "9486c0f71e2727d71d1efc07bf541cf243986d53",
+      "message": "archive: preserve GGJavaEZ screenshots reference-exact-03",
+      "files": 2000,
+      "bytes": 319917591,
+      "remote_objects_verified": 2000
+    },
+    {
+      "batch": "reference-exact-04",
+      "commit": "59b208c2566ea2a5084871517ff6e24b63c703b6",
+      "message": "archive: preserve GGJavaEZ screenshots reference-exact-04",
+      "files": 2000,
+      "bytes": 719087113,
+      "remote_objects_verified": 2000
+    },
+    {
+      "batch": "reference-exact-05",
+      "commit": "df80c06cc0c731cb1ef1c2fdd496f6e9f5829d29",
+      "message": "archive: preserve GGJavaEZ screenshots reference-exact-05",
+      "files": 1515,
+      "bytes": 838847639,
+      "remote_objects_verified": 1515
+    },
+    {
+      "batch": "reference-exact-06",
+      "commit": "9b49e5a2aa90b1abad5cb53533dc0ec8d61a1498",
+      "message": "archive: preserve GGJavaEZ screenshots reference-exact-06",
+      "files": 958,
+      "bytes": 838521538,
+      "remote_objects_verified": 958
+    },
+    {
+      "batch": "reference-exact-07",
+      "commit": "169ecf68fdee03ce26c45064683ecac2549b3bd8",
+      "message": "archive: preserve GGJavaEZ screenshots reference-exact-07",
+      "files": 2000,
+      "bytes": 291108360,
+      "remote_objects_verified": 2000
+    },
+    {
+      "batch": "reference-exact-08",
+      "commit": "2e9604f05bd5173943d5ac20bd560b3555e747b9",
+      "message": "archive: preserve GGJavaEZ screenshots reference-exact-08",
+      "files": 2000,
+      "bytes": 593320172,
+      "remote_objects_verified": 2000
+    },
+    {
+      "batch": "reference-exact-09",
+      "commit": "39437cb0f1708b67fa97c12e9960fcfd6823583b",
+      "message": "archive: preserve GGJavaEZ screenshots reference-exact-09",
+      "files": 2000,
+      "bytes": 482511870,
+      "remote_objects_verified": 2000
+    },
+    {
+      "batch": "reference-exact-10",
+      "commit": "5f2660b3b35f4a7bf337c2aab5995a584a5830a0",
+      "message": "archive: preserve GGJavaEZ screenshots reference-exact-10",
+      "files": 1909,
+      "bytes": 838778718,
+      "remote_objects_verified": 1909
+    },
+    {
+      "batch": "reference-exact-11",
+      "commit": "0c075c67f60fabb777b014f8ce358235a536de4e",
+      "message": "archive: preserve GGJavaEZ screenshots reference-exact-11",
+      "files": 2000,
+      "bytes": 704335490,
+      "remote_objects_verified": 2000
+    },
+    {
+      "batch": "reference-exact-12",
+      "commit": "b8cf57c7d2564ca1af5b68b04952dc946f5e29d1",
+      "message": "archive: preserve GGJavaEZ screenshots reference-exact-12",
+      "files": 1051,
+      "bytes": 838277639,
+      "remote_objects_verified": 1051
+    },
+    {
+      "batch": "reference-exact-13",
+      "commit": "1a46fb5b82301a017dda50a277a11127d9291248",
+      "message": "archive: preserve GGJavaEZ screenshots reference-exact-13",
+      "files": 1985,
+      "bytes": 838463946,
+      "remote_objects_verified": 1985
+    },
+    {
+      "batch": "reference-exact-14",
+      "commit": "a029e52640a1fa4e209c5413e0beb24271a412e9",
+      "message": "archive: preserve GGJavaEZ screenshots reference-exact-14",
+      "files": 137,
+      "bytes": 113731176,
+      "remote_objects_verified": 137
+    },
+    {
+      "batch": "pass1-01",
+      "commit": "74e5c4c1947cca69545be5835d00732c134f1ec4",
+      "message": "archive: preserve GGJavaEZ screenshots pass1-01",
+      "files": 97,
+      "bytes": 57409237,
+      "remote_objects_verified": 97
+    },
+    {
+      "batch": "pass2-01",
+      "commit": "4bf8c3f7620c053616009826ea454991fc653517",
+      "message": "archive: preserve GGJavaEZ screenshots pass2-01",
+      "files": 133,
+      "bytes": 70800485,
+      "remote_objects_verified": 133
+    },
+    {
+      "batch": "pass3-01",
+      "commit": "b8f62466479601e56064823ebc2fd10249df023f",
+      "message": "archive: preserve GGJavaEZ screenshots pass3-01",
+      "files": 169,
+      "bytes": 80122463,
+      "remote_objects_verified": 169
+    },
+    {
+      "batch": "pass4-01",
+      "commit": "df51960cb1a8f355d241869c45c7ef17f25730ed",
+      "message": "archive: preserve GGJavaEZ screenshots pass4-01",
+      "files": 446,
+      "bytes": 160672306,
+      "remote_objects_verified": 446
+    },
+    {
+      "batch": "pass5-01",
+      "commit": "702175681dffafd183c8dd7760ff45c88a3966bd",
+      "message": "archive: preserve GGJavaEZ screenshots pass5-01",
+      "files": 280,
+      "bytes": 100040983,
+      "remote_objects_verified": 280
+    },
+    {
+      "batch": "pass6-01",
+      "commit": "7d19169e9e5ba4859fbbab859fb6f167201506f7",
+      "message": "archive: preserve GGJavaEZ screenshots pass6-01",
+      "files": 27,
+      "bytes": 10292020,
+      "remote_objects_verified": 27
+    },
+    {
+      "batch": "pass6_1-01",
+      "commit": "2d8514f0480083028c562c2b830e90866d70fac6",
+      "message": "archive: preserve GGJavaEZ screenshots pass6_1-01",
+      "files": 29,
+      "bytes": 11981690,
+      "remote_objects_verified": 29
+    },
+    {
+      "batch": "pass6_2-01",
+      "commit": "da614bbdb3d1e50d01b9377cacc19ab072d5aabf",
+      "message": "archive: preserve GGJavaEZ screenshots pass6_2-01",
+      "files": 19,
+      "bytes": 8617441,
+      "remote_objects_verified": 19
+    },
+    {
+      "batch": "browser-tests-01",
+      "commit": "b719c8e79159dbd35968fc7505a530fe4188d0ff",
+      "message": "archive: preserve GGJavaEZ screenshots browser-tests-01",
+      "files": 270,
+      "bytes": 41435127,
+      "remote_objects_verified": 270
+    },
+    {
+      "batch": "other-01",
+      "commit": "4abd85fb18ea9af80aa10a1c6f64485e4793f3cf",
+      "message": "archive: preserve GGJavaEZ screenshots other-01",
+      "files": 14,
+      "bytes": 13566866,
+      "remote_objects_verified": 14
+    }
+  ]
+}
