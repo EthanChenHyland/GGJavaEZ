@@ -17,3 +17,5 @@ A brand-new GitHub clone of canonical `main` at `4abd85fb18ea9af80aa10a1c6f64485
 The [remote-verification manifest](../evidence/screenshots/manifests/REMOTE-VERIFICATION.json) records each evidence batch. See the [new-computer instructions](NEW-COMPUTER.md) for recovery. The [historical archive-only receipt](https://github.com/EthanChenHyland/GGJavaEZ/blob/46d4f7de12f2dcf643a9760627dfc624cb0e2d0d/handoff/SAFE-TO-CLEAN-OLD-COMPUTER.md) remains available. The old computer's files were preserved.
 
 Cleanup readiness is separate from the engineering verdict, which remains **NOT READY**.
+
+New Mac setup is automated by [bootstrap-new-mac.sh](../bootstrap-new-mac.sh) and the Finder launcher [SETUP-GGJAVAEZ.command](../SETUP-GGJAVAEZ.command). The [one-command setup instructions](ONE-COMMAND-SETUP.md) cover both entry points and optional archive extraction.

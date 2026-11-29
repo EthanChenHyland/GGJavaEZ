@@ -2,6 +2,8 @@
 
 Check [the cleanup receipt](SAFE-TO-CLEAN-OLD-COMPUTER.md) before relying on canonical `main` as your only copy.
 
+On a new Mac, use the [one-command setup](ONE-COMMAND-SETUP.md). For an existing Mac checkout, double-click [SETUP-GGJAVAEZ.command](../SETUP-GGJAVAEZ.command). The commands below are available for manual recovery.
+
 Install Git LFS and Python 3.9 or later. Run these commands from the directory that should contain the checkout and restored handoff. The default restore destination is a new sibling of the checkout.
 
 ```bash

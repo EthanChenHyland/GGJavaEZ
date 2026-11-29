@@ -1,4 +1,14 @@
-# GGJavaEZ / Visual Java
+# New Mac Setup
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/EthanChenHyland/GGJavaEZ/main/bootstrap-new-mac.sh | /bin/bash
+```
+
+Paste this once in Terminal. Setup defaults to `~/Developer/GGJavaEZ`. It checks out `main`, installs required tools through Homebrew when available, downloads the Git LFS evidence, verifies the screenshots and archive, restores the root references, installs locked npm dependencies, checks Java, and runs the build checks. Allow about **60 GB free**. The complete archive stays in its 13 parts unless you request a full extraction.
+
+For an existing clone, double-click [SETUP-GGJAVAEZ.command](SETUP-GGJAVAEZ.command) in Finder. To choose a different directory, put `GGJAVAEZ_DIR="$HOME/VSCode/GGJavaEZ"` before `/bin/bash` on the right side of the pipe. See [setup and recovery options](handoff/ONE-COMMAND-SETUP.md) for prerequisites and the optional full restore.
+
+## GGJavaEZ / Visual Java
 
 A local spatial Java runtime environment with an integrated editor. Real program execution builds a persistent, navigable 3D runtime world. Stack invocations and heap data occupy genuine XYZ geometry; completed calls grey out in place, and the retained trace supports inspection and time travel. The floating source editor, Inspector, Console and timeline share one production shell.
 
