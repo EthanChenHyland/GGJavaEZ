@@ -1,6 +1,6 @@
-# SAFE TO CLEAN
+# NOT SAFE TO CLEAN
 
-The complete Git LFS payload was pushed to the existing GGJavaEZ repository on `reference-convergence` at `eb25230e469016b4dd8f69b9ef3251dab7a7621c`. A fresh network clone with an empty, dedicated LFS store downloaded all 13 objects and reconstructed the original archive. This receipt is a metadata-only descendant of the verified payload commit.
+The earlier archive-only recovery passed on [the preserved reference-convergence checkpoint](https://github.com/EthanChenHyland/GGJavaEZ/blob/46d4f7de12f2dcf643a9760627dfc624cb0e2d0d/handoff/SAFE-TO-CLEAN-OLD-COMPUTER.md). The main-branch consolidation adds individual screenshots and references. Keep the old computer's files until a fresh clone of `main` downloads and verifies the complete corpus and passes product sanity checks.
 
 | Verification | Result |
 | --- | --- |
@@ -12,6 +12,6 @@ The complete Git LFS payload was pushed to the existing GGJavaEZ repository on `
 | Historical IDE-shell branch | Offline Git bundle restored and verified |
 | Root references | Five PNGs restored and remained untracked. All 18 reference hashes passed |
 | Product sanity | Application and reference typechecks, lint, and production build passed |
-| Protected main | Local and remote `main` both remained at `cd4bd85d4f1221b2cecb6babdd6227ccfe058e24` |
+| Scope | Historical archive-only proof on `reference-convergence` |
 
-The originals on the old computer were preserved. Follow the [new-computer instructions](NEW-COMPUTER.md) to recover the handoff. Cleanup readiness is separate from the engineering verdict, which remains **NOT READY**.
+The results above describe the historical proof. The originals on the old computer were preserved. Cleanup readiness is separate from the engineering verdict, which remains **NOT READY**.

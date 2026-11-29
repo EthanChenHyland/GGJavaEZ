@@ -1,5 +1,7 @@
 # GGJavaEZ engineering status
 
+**Canonical branch — main.** See the [current project status](../CURRENT-STATUS.md).
+
 **Candidate verdict — NOT READY.**
 
 | Fixed gate | Current measurement | Limit | Result |

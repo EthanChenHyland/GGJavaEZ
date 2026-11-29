@@ -215,25 +215,32 @@ def restore(output):
 
 
 def restore_references(restored):
-    restored = restored.expanduser().resolve()
     original = read_checksums(MANIFEST / "REFERENCE-CHECKOUT-SHA256.txt")
+    evidence = REPO / "evidence" / "references" / "REFERENCES.csv"
+    if restored is None and evidence.is_file():
+        source_root, manifest = REPO, evidence
+        image_field, prefix = "canonical_evidence_path", ("evidence", "references")
+    else:
+        restored = restored or REPO.parent / "GGJavaEZ-handoff-restore" / ARCHIVE_ROOT
+        source_root, manifest = restored.expanduser().resolve(), MANIFEST / "REFERENCES.csv"
+        image_field, prefix = "archive_relative_path", ("references",)
     tracked = {
         os.fsdecode(name) for name in subprocess.check_output(["git", "ls-files", "-z"], cwd=REPO).split(b"\0")
     }
     copies = []
-    with (MANIFEST / "REFERENCES.csv").open(newline="", encoding="utf-8") as source:
+    with manifest.open(newline="", encoding="utf-8") as source:
         included = list(csv.DictReader(source))
     require(len(included) == len(original) == 18, "Expected 18 authoritative reference images")
     require({row["original_repo_relative_path"] for row in included} == original.keys(),
             "Reference paths disagree between manifests")
     for row in included:
         name = row["original_repo_relative_path"]
-        image_rel = safe_path(row["archive_relative_path"])
+        image_rel = safe_path(row[image_field])
         digest = original[name]
-        image = restored / image_rel
-        require(image_rel.parts[0] == "references" and image.resolve() == image
+        image = source_root / image_rel
+        require(image_rel.parts[:-1] == prefix and image.resolve() == image
                 and row["sha256"] == digest and sha256(image) == digest,
-                f"Restored reference mismatch for {name}")
+                f"Reference mismatch for {name}. Run git lfs pull when using committed evidence")
         destination = REPO / safe_path(name)
         require(destination.resolve() == destination, f"Unexpected symlink for {name}")
         if row["category"] == "UNTRACKED_REFERENCE":
@@ -264,7 +271,7 @@ def main():
                                 default=REPO.parent / "GGJavaEZ-handoff-restore")
     reference_parser = commands.add_parser("references", help="restore the five untracked root PNGs")
     reference_parser.add_argument("restored", type=Path, nargs="?",
-                                  default=REPO.parent / "GGJavaEZ-handoff-restore" / ARCHIVE_ROOT)
+                                  help="Read from a restored handoff instead of the committed evidence")
     args = parser.parse_args()
     try:
         if args.command == "verify":
