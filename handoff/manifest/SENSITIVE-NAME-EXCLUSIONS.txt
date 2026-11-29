@@ -1,0 +1,7 @@
+Original checkout-relative path	Reason
+.env.example	Sensitive-name or browser-state exclusion
+.ggjavaez/qa/pass4-frozen-pass3/.env.example	Sensitive-name or browser-state exclusion
+.ggjavaez/qa/reference-convergence-checkout/.env.example	Sensitive-name or browser-state exclusion
+.ggjavaez/qa/reference-pass2-baseline/.env.example	Sensitive-name or browser-state exclusion
+.ggjavaez/qa/reference-pass3-baseline/.env.example	Sensitive-name or browser-state exclusion
+test-results/reference-pass62/qualification/action-pair/frozen-app/.env.example	Sensitive-name or browser-state exclusion

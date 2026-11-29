@@ -1,0 +1,69 @@
+Repository EthanChenHyland/GGJavaEZ
+Candidate verdict NOT READY
+No handoff commits. Normal reference-convergence push reported Everything up-to-date.
+The separately committed historical IDE branch is preserved as an incremental local bundle.
+
+HEAD 33871928e070b79ba5484238eef52c34d0095e66
+reference-convergence 33871928e070b79ba5484238eef52c34d0095e66
+origin/reference-convergence 33871928e070b79ba5484238eef52c34d0095e66
+main cd4bd85d4f1221b2cecb6babdd6227ccfe058e24
+origin/main cd4bd85d4f1221b2cecb6babdd6227ccfe058e24
+
+## reference-convergence...origin/reference-convergence
+?? .kiro/specs/reference-exact-rebuild/.config.kiro
+?? "ChatGPT Image Oct 3, 2026, 02_20_44 PM.png"
+?? "ChatGPT Image Oct 3, 2026, 02_21_05 PM.png"
+?? "ChatGPT Image Oct 3, 2026, 02_21_08 PM.png"
+?? "ChatGPT Image Oct 3, 2026, 02_21_12 PM.png"
+?? "ChatGPT Image Oct 3, 2026, 02_21_17 PM.png"
+
++ codex/ide-shell         225712f (/Users/ethanbchen/.codex/worktrees/ide-shell/GGJavaEZ) Build IDE workspace shell and editable Java editor
++ codex/jdk-compiler      a5fbeee (/Users/ethanbchen/.codex/worktrees/jdk-compiler/GGJavaEZ) Complete control flow, scope and console slice
+  kiro-runtime-audit      316b94a [origin/kiro-runtime-audit] fix: harden Spatial 2.0 across real-world edge cases
+  main                    cd4bd85 [origin/main] Merge pull request #2 from EthanChenHyland/reference-exact-rebuild
+* reference-convergence   3387192 [origin/reference-convergence] docs: qualify Pass 6.2 convergence blockers
+  reference-exact-rebuild c0cb969 [origin/reference-exact-rebuild] Fix catalog responsiveness, spatial keyboard traversal and array captions
+
+origin	https://github.com/EthanChenHyland/GGJavaEZ.git (fetch)
+origin	https://github.com/EthanChenHyland/GGJavaEZ.git (push)
+
+3387192 (HEAD -> reference-convergence, origin/reference-convergence) docs: qualify Pass 6.2 convergence blockers
+2fae03a perf: compact finished layout and projected scene catalogs
+d7693b4 perf: resolve Flow identities through accepted event ranges
+5d8d8da docs: qualify Pass 6.1 latency and presentation retention
+af7d7d8 fix: preserve Flow evidence across delayed iteration
+013f0ad perf: reuse route geometry and Home projection work
+2f270d8 perf: compact generated layout and flow state
+5ac6175 docs: record Pass 6 performance and lifecycle qualification
+2718080 fix: retire WebGL scene bindings before context restore
+bb351f6 test: add repeatable JVM lifecycle and graphics qualification
+d53cedd perf: bound projection caches and reuse dense interaction work
+42e6c8d fix: release retired editor commands and source bindings
+c1cb81b fix: restore recorder compatibility with JDK 17
+6f665bb docs: record Pass 5 scale and responsive evidence
+b822846 feat: converge dense runtime and responsive presentation
+d6b1035 docs: record Pass 4 interaction evidence
+56313e7 feat: converge spatial inspection and runtime motion
+4f59a14 docs: record Pass 3 rendering evidence and tradeoffs
+ed33be7 feat: converge acrylic rendering and studio lighting
+bae53e1 test: verify and document Pass 2 hierarchy convergence
+ba191ea fix: clarify runtime faces and current execution
+b765420 refactor: prioritize current causal relationships in the runtime world
+6192d92 docs: record composition pass evidence and remaining work
+2ffb739 fix: keep recursive frame titles readable in short views
+83e565d refactor: converge runtime composition and camera framing
+
+Package manager npm with package-lock.json
+v24.22.1
+11.19.1
+openjdk version "17.0.20.1" 2026-08-18 LTS
+OpenJDK Runtime Environment Zulu17.68+203-CA (build 17.0.20.1+1-LTS)
+OpenJDK 64-Bit Server VM Zulu17.68+203-CA (build 17.0.20.1+1-LTS, mixed mode, sharing)
+javac 17.0.20.1
+Matching Java Virtual Machines (1):
+    17.0.20.1 (arm64) "Azul Systems, Inc." - "Zulu 17.68.203" /Library/Java/JavaVirtualMachines/zulu-17.jdk/Contents/Home
+/Library/Java/JavaVirtualMachines/zulu-17.jdk/Contents/Home
+Workspace runtime .ggjavaez/tools/jdk-26.0.2.1/jdk-26.0.2.1+1/Contents/Home/bin/java
+openjdk version "26.0.2.1" 2026-08-18
+OpenJDK Runtime Environment Temurin-26.0.2.1+1 (build 26.0.2.1+1)
+OpenJDK 64-Bit Server VM Temurin-26.0.2.1+1 (build 26.0.2.1+1, mixed mode, sharing)

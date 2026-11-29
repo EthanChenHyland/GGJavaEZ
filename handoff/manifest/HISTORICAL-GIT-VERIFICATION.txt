@@ -1,0 +1,7 @@
+/Users/ethanbchen/Desktop/GGJavaEZ-handoff/qa-evidence/historical-git/codex-ide-shell.bundle is okay
+The bundle contains this ref:
+225712f0b69370027c670ec82bf609981ae48d04 refs/heads/codex/ide-shell
+The bundle requires this ref:
+a5fbeeead638b8533400ebd8b9582017a3a1a666 
+The bundle uses this hash algorithm: sha1
+The bundle contains the separately committed IDE-shell experiment and uses a parent present in the remote-backed checkpoint. It is an offline preservation copy. Other historical worktree tips are reachable from reference-convergence. Historical untracked server drafts and local QA probes are retained as evidence. The active worktree had no tracked changes.

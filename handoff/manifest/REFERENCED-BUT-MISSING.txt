@@ -1,0 +1,5 @@
+REFERENCED BUT NOT FOUND
+Literal local media paths are checked relative to their document and the repository root. Dynamic output templates and external URLs are excluded from the missing count.
+Each row gives referenced path, document, likely phase.
+
+graphics-fallback-native.png	.ggjavaez/qa/reference-exact/interactive-shader-rejected-candidate/captures/manifest.json	reference-exact

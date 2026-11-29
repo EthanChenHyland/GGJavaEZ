@@ -1,0 +1,18 @@
+best.png: OK
+ChatGPT Image Oct 3, 2026, 02_20_44 PM.png: OK
+ChatGPT Image Oct 3, 2026, 02_21_05 PM.png: OK
+ChatGPT Image Oct 3, 2026, 02_21_08 PM.png: OK
+ChatGPT Image Oct 3, 2026, 02_21_12 PM.png: OK
+ChatGPT Image Oct 3, 2026, 02_21_17 PM.png: OK
+docs/visual-java-spec/references/00_REFERENCE_BOARD.png: OK
+docs/visual-java-spec/references/01_world_overview.png: OK
+docs/visual-java-spec/references/02_navigation_modes.png: OK
+docs/visual-java-spec/references/03_semantic_zoom.png: OK
+docs/visual-java-spec/references/04_person_world_sequence.png: OK
+docs/visual-java-spec/references/05_theater_continuity.png: OK
+docs/visual-java-spec/references/06_true3d_person_runtime.png: OK
+docs/visual-java-spec/references/07_true3d_object_inspector.png: OK
+docs/visual-java-spec/references/08_true3d_recursion.png: OK
+docs/visual-java-spec/references/09_true3d_array_sort.png: OK
+docs/visual-java-spec/references/10_true3d_reference_sheet.png: OK
+docs/visual-java-spec/references/11_true3d_scene_language.png: OK

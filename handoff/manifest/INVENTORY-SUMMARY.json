@@ -1,0 +1,72 @@
+{
+  "candidate_images": 44031,
+  "confirmed_visual_rows": 44031,
+  "authoritative_references": 18,
+  "visual_links_to_authority": 155,
+  "physical_image_sources": 18741,
+  "archive_image_members": 25290,
+  "image_exact_duplicates": 14929,
+  "unique_image_hashes": 29102,
+  "image_logical_bytes": 12440628673,
+  "unique_image_bytes": 10083845434,
+  "phase_counts": {
+    "other": 282,
+    "browser-tests": 323,
+    "historical": 1674,
+    "reference-exact": 32498,
+    "phase5": 1328,
+    "phase5_5": 4869,
+    "pass2": 629,
+    "pass3": 683,
+    "pass1": 97,
+    "pass4": 524,
+    "pass5": 306,
+    "pass6": 27,
+    "pass6_1": 29,
+    "pass6_2": 762
+  },
+  "documentation_media_references": 13110,
+  "missing_path_document_pairs": 1,
+  "missing_literal_paths": 1,
+  "ambiguous_media_reference_rows": 100,
+  "present_outside_payload": [],
+  "video_sources": 138,
+  "unique_video_hashes": 90,
+  "unique_video_bytes": 384919465,
+  "found_heap_snapshots": 92,
+  "copied_heap_sources": 92,
+  "unique_heap_hashes": 92,
+  "heap_unique_bytes": 9973894819,
+  "omitted_heap_sources": 0,
+  "security_exclusions": 0,
+  "payload_sources": {
+    "MANAGED_PROJECT_SOURCE": 48514,
+    "QA_EVIDENCE": 4485,
+    "PERFORMANCE_EVIDENCE": 3535,
+    "MEMORY_EVIDENCE": 192,
+    "PLAYWRIGHT_EVENT_TRACE": 1179,
+    "HEAP_SNAPSHOT": 92,
+    "HISTORICAL_WORKTREE_SOURCE": 10
+  },
+  "discovery": {
+    "roots": [
+      "/Users/ethanbchen/VSCode/GGJavaEZ",
+      "/Users/ethanbchen/.codex/worktrees/ide-shell/GGJavaEZ",
+      "/Users/ethanbchen/.codex/worktrees/jdk-compiler/GGJavaEZ",
+      "/Users/ethanbchen/.codex/worktrees/jvm-runner/GGJavaEZ",
+      "/Users/ethanbchen/.codex/worktrees/project-storage/GGJavaEZ",
+      "/Users/ethanbchen/Downloads/Downloads 9-1-26/GGJavaEZ"
+    ],
+    "external_projects": [
+      "/Users/ethanbchen/Downloads/Downloads 9-1-26/GGJavaEZ Agentic Development Workflow Infographic.png",
+      "/Users/ethanbchen/Downloads/Hub Commits/Experience Commit 3/visualjava.png",
+      "/Users/ethanbchen/Downloads/Hub Commits/Experience Commit 3/visualjava-rewind.png"
+    ],
+    "scopes": {
+      "pruned cache/sensitive project directories": 657,
+      "sensitive-name candidates excluded": 22,
+      "eligible zip sources": 303
+    },
+    "errors": []
+  }
+}

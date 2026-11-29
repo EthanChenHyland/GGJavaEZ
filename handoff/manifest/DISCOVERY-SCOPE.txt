@@ -1,0 +1,25 @@
+Primary scan covered all eligible media under the active repo, including ignored QA, document captures, test output, and the nested historical checkout. It also covered four registered Codex GGJavaEZ worktrees and the extracted September GGJavaEZ handoff. Known external visuals were verified by project name, contents, or linked project documentation. Desktop OCR checked 61 macOS screenshot names in the Desktop root and its named Desktop archive; there were no project matches. Project-named Downloads, Documents, VSCode neighbors, scoped Codex visualizations/attachments and project-named temp paths were searched. Personal photo libraries and authenticated application data were outside scope.
+Playwright trace ZIP screenshots were extracted from resources/ and screencast/ entries, and selected event streams were extracted separately. Whole ZIPs, network logs and embedded non-media web resources are excluded. Historical ZIP references are retained by exact byte identity. Managed project sources and project descriptors are portable copies of .ggjavaez/projects; build outputs, dependencies and editor metadata were excluded.
+Credential-pattern checks were run on candidate content, including retained heap/profile files and extracted ZIP members. The rules covered private-key blocks, common token formats, bearer values, credential fields and credential-bearing URLs. The scan did not inspect private browser profiles or unrelated files. It is a signature and provenance check, without any claim that it can identify every possible secret embedded in a raw binary or displayed in a screenshot. See EXCLUDED.csv for candidate-specific omissions.
+Original files were only read. Image quality, original filenames, and old and failed states were preserved. Deduplication uses exact SHA-256 only. Logical counts include aliases and ZIP members. A member is addressed by the source archive path and the archive_member column. Categories are inferred and can overlap in subject.
+{
+  "roots": [
+    "/Users/ethanbchen/VSCode/GGJavaEZ",
+    "/Users/ethanbchen/.codex/worktrees/ide-shell/GGJavaEZ",
+    "/Users/ethanbchen/.codex/worktrees/jdk-compiler/GGJavaEZ",
+    "/Users/ethanbchen/.codex/worktrees/jvm-runner/GGJavaEZ",
+    "/Users/ethanbchen/.codex/worktrees/project-storage/GGJavaEZ",
+    "/Users/ethanbchen/Downloads/Downloads 9-1-26/GGJavaEZ"
+  ],
+  "external_projects": [
+    "/Users/ethanbchen/Downloads/Downloads 9-1-26/GGJavaEZ Agentic Development Workflow Infographic.png",
+    "/Users/ethanbchen/Downloads/Hub Commits/Experience Commit 3/visualjava.png",
+    "/Users/ethanbchen/Downloads/Hub Commits/Experience Commit 3/visualjava-rewind.png"
+  ],
+  "scopes": {
+    "pruned cache/sensitive project directories": 657,
+    "sensitive-name candidates excluded": 22,
+    "eligible zip sources": 303
+  },
+  "errors": []
+}
