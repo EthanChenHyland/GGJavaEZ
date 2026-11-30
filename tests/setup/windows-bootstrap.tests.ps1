@@ -75,7 +75,8 @@ if ($ProductChecks) {
 
 $base = Join-Path $env:RUNNER_TEMP 'GG Windows'
 $fixture = Join-Path $base 'remote'
-$target = Join-Path $base 'Test User\GGJavaEZ'
+$profileFixture = 'Test User ' + [char]0x00e9
+$target = Join-Path (Join-Path $base $profileFixture) 'GGJavaEZ'
 $restore = Join-Path (Split-Path -Parent $target) 'GGJavaEZ-handoff-restore'
 $env:GGJAVAEZ_DIR = $target
 $script:testFree = 125000000000L
@@ -96,7 +97,7 @@ $source | Invoke-Expression
 Assert-That ((Run-Native git @('-C', $target, 'config', '--local', 'core.longpaths')) -eq 'true') 'Missing checkout long-path setting.'
 Assert-That ((Get-FileHash -LiteralPath (Join-Path $target $longest)).Hash -eq $selected.sha256) 'Longest image was not verified in the spaced checkout.'
 Assert-That (-not (Test-Path -LiteralPath $restore)) 'Default setup unexpectedly extracted the archive.'
-Write-Host 'B/I/K PASS bootstrap from a string into an absent target with spaces, real Python corpus verifier on a reduced inventory.'
+Write-Host 'B/I/K PASS bootstrap from a string into an absent target with spaces and Unicode, real Python corpus verifier on a reduced inventory.'
 
 # A second run adopts a remote fast-forward and preserves a local branch and untracked bytes.
 $stamp = Join-Path $target 'node_modules/.ggjavaez-windows-setup'
@@ -157,3 +158,5 @@ Assert-Throws { $source | Invoke-Expression } 'exited with code 23'
 Assert-That ((Get-Content -LiteralPath $env:GGJAVAEZ_WINGET_LOG -Raw) -match 'install --id GitHub.GitLFS') 'Missing LFS did not use the official WinGet package.'
 Assert-That (-not (Test-Path -LiteralPath $env:GGJAVAEZ_DIR)) 'Missing LFS created the checkout.'
 Write-Host 'F PASS missing LFS invoked the intended installer and handled a refused install.'
+# The final native command deliberately failed in the asserted installer test.
+exit 0
