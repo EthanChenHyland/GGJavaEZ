@@ -1,4 +1,18 @@
-# New Mac Setup
+# New Computer Setup
+
+## Windows
+
+Open PowerShell and paste:
+
+```powershell
+irm https://raw.githubusercontent.com/EthanChenHyland/GGJavaEZ/main/bootstrap-windows.ps1 | iex
+```
+
+The default checkout is `$env:USERPROFILE\Developer\GGJavaEZ`. For an existing checkout, double-click [SETUP-GGJAVAEZ-WINDOWS.cmd](SETUP-GGJAVAEZ-WINDOWS.cmd). See the [Windows setup guide](handoff/ONE-COMMAND-SETUP-WINDOWS.md) for disk space, a custom path, and optional archive extraction.
+
+## macOS
+
+Open Terminal and paste:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/EthanChenHyland/GGJavaEZ/main/bootstrap-new-mac.sh | /bin/bash

@@ -2,7 +2,7 @@
 
 Check [the cleanup receipt](SAFE-TO-CLEAN-OLD-COMPUTER.md) before relying on canonical `main` as your only copy.
 
-On a new Mac, use the [one-command setup](ONE-COMMAND-SETUP.md). For an existing Mac checkout, double-click [SETUP-GGJAVAEZ.command](../SETUP-GGJAVAEZ.command). The commands below are available for manual recovery.
+Use the [Windows one-command setup](ONE-COMMAND-SETUP-WINDOWS.md) or the [macOS one-command setup](ONE-COMMAND-SETUP.md). Existing checkouts can use the [Windows launcher](../SETUP-GGJAVAEZ-WINDOWS.cmd) or the [macOS launcher](../SETUP-GGJAVAEZ.command). The commands below are available for manual recovery.
 
 Install Git LFS and Python 3.9 or later. Run these commands from the directory that should contain the checkout and restored handoff. The default restore destination is a new sibling of the checkout.
 
@@ -27,6 +27,8 @@ The screenshots and references are available under `evidence/` after `git lfs pu
 ```
 
 The restore command creates `../GGJavaEZ-handoff-restore/GGJavaEZ-handoff.tar.gz` and `../GGJavaEZ-handoff-restore/GGJavaEZ-handoff/`. For another location, pass a new directory to the restore command. The reference helper defaults to the committed evidence copies and also accepts an extracted handoff directory.
+
+Windows PowerShell equivalents for verification, extraction, and root-reference restoration are listed in the [Windows setup guide](ONE-COMMAND-SETUP-WINDOWS.md).
 
 ```bash
 ./handoff/scripts/restore-handoff.sh /path/to/new-restore-directory

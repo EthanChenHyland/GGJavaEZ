@@ -4,3 +4,4 @@ evidence/screenshots/files/** filter=lfs diff=lfs merge=lfs -text
 evidence/references/*.png filter=lfs diff=lfs merge=lfs -text
 evidence/screenshots/manifests/** -text
 evidence/references/REFERENCES.csv -text
+SETUP-GGJAVAEZ-WINDOWS.cmd text eol=crlf

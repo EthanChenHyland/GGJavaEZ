@@ -1,0 +1,36 @@
+name: Windows bootstrap smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    steps:
+      - uses: actions/checkout@v6
+        env:
+          GIT_LFS_SKIP_SMUDGE: '1'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Windows setup checks and representative remote Git LFS retrieval
+        shell: ${{ matrix.shell }} -NoLogo -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: ./tests/setup/windows-bootstrap.tests.ps1 -ProductChecks:('${{ matrix.shell }}' -eq 'powershell')

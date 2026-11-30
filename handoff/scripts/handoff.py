@@ -49,6 +49,18 @@ def safe_path(name):
     return path
 
 
+def extraction_path(path):
+    """Use the NT namespace for verified archive paths on Windows."""
+    if os.name != "nt":
+        return path
+    name = str(path)
+    if name.startswith("\\\\?\\"):
+        return path
+    if name.startswith("\\\\"):
+        return Path("\\\\?\\UNC\\" + name[2:])
+    return Path("\\\\?\\" + name)
+
+
 def archive_parts():
     settings, parts = {}, []
     for line in (MANIFEST / "ARCHIVE.txt").read_text(encoding="utf-8").splitlines():
@@ -153,11 +165,17 @@ def archived_path(name):
 def extract_archive(archive_path, staging, inventory):
     # Stream regular files and verify them as they are written. Keep deferred
     # hard links separate so link targets can only name verified regular files.
+    staging = extraction_path(staging)
     regular, links = set(), {}
     with gzip.open(archive_path, "rb") as compressed:
         with tarfile.open(fileobj=compressed, mode="r|", bufsize=1024 * 1024) as archive:
             for member in archive:
                 path = archived_path(member.name)
+                if os.name == "nt":
+                    # Colons would address alternate data streams even in the NT namespace.
+                    require(all(not re.search(r'[<>:"|?*\x00-\x1f]', part)
+                                and not part.endswith((" ", ".")) for part in path.parts),
+                            f"Unsupported Windows archive filename {path}")
                 target = staging / ARCHIVE_ROOT / path
                 name = path.as_posix()
                 if member.isdir():
@@ -200,6 +218,7 @@ def restore(output):
     parts = archive_parts()
     output = output.expanduser().resolve()
     require(not output.is_relative_to(REPO), "Choose an output directory outside the Git checkout")
+    output = extraction_path(output)
     require(not output.exists(), f"Output already exists. Choose a new directory instead of overwriting {output}")
     output.mkdir(mode=0o700, exist_ok=False)
     with tempfile.TemporaryDirectory(prefix=".restoring-", dir=output) as staging_name:

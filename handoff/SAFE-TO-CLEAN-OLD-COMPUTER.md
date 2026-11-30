@@ -19,3 +19,9 @@ The [remote-verification manifest](../evidence/screenshots/manifests/REMOTE-VERI
 Cleanup readiness is separate from the engineering verdict, which remains **NOT READY**.
 
 New Mac setup is automated by [bootstrap-new-mac.sh](../bootstrap-new-mac.sh) and the Finder launcher [SETUP-GGJAVAEZ.command](../SETUP-GGJAVAEZ.command). The [one-command setup instructions](ONE-COMMAND-SETUP.md) cover both entry points and optional archive extraction.
+
+Native Windows setup uses [bootstrap-windows.ps1](../bootstrap-windows.ps1) and [SETUP-GGJAVAEZ-WINDOWS.cmd](../SETUP-GGJAVAEZ-WINDOWS.cmd). The default target is `$env:USERPROFILE\Developer\GGJavaEZ`. The Windows smoke workflow exercises PowerShell 5.1 and 7 with small recovery fixtures and downloads representative evidence from GitHub. The full empty-cache preservation proof above used the macOS clone. [Windows setup guide](ONE-COMMAND-SETUP-WINDOWS.md)
+
+```powershell
+irm https://raw.githubusercontent.com/EthanChenHyland/GGJavaEZ/main/bootstrap-windows.ps1 | iex
+```
