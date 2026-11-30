@@ -31,6 +31,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Windows setup checks and representative remote Git LFS retrieval
-        shell: ${{ matrix.shell }} -NoLogo -NoProfile -ExecutionPolicy Bypass -File {0}
-        run: ./tests/setup/windows-bootstrap.tests.ps1 -ProductChecks:('${{ matrix.shell }}' -eq 'powershell')
+      - name: Windows PowerShell 5.1 setup and product sanity
+        if: matrix.shell == 'powershell'
+        shell: powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: ./tests/setup/windows-bootstrap.tests.ps1 -ProductChecks
+      - name: PowerShell 7 setup
+        if: matrix.shell == 'pwsh'
+        shell: pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File {0}
+        run: ./tests/setup/windows-bootstrap.tests.ps1
