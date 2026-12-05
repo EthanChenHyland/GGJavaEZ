@@ -1,0 +1,32 @@
+worktree /Users/ethanbchen/VSCode/GGJavaEZ
+HEAD eea2566076acf8a7272419241f786cca8ee8db5b
+branch refs/heads/main
+
+worktree /Users/ethanbchen/.codex/worktrees/ide-shell/GGJavaEZ
+HEAD 225712f0b69370027c670ec82bf609981ae48d04
+branch refs/heads/codex/ide-shell
+
+worktree /Users/ethanbchen/.codex/worktrees/jdk-compiler/GGJavaEZ
+HEAD a5fbeeead638b8533400ebd8b9582017a3a1a666
+branch refs/heads/codex/jdk-compiler
+
+worktree /Users/ethanbchen/.codex/worktrees/jvm-runner/GGJavaEZ
+HEAD a5fbeeead638b8533400ebd8b9582017a3a1a666
+detached
+
+worktree /Users/ethanbchen/.codex/worktrees/project-storage/GGJavaEZ
+HEAD a5fbeeead638b8533400ebd8b9582017a3a1a666
+detached
+
+worktree /Users/ethanbchen/VSCode/GGJavaEZ/.ggjavaez/qa/reference-convergence-checkout
+HEAD cd4bd85d4f1221b2cecb6babdd6227ccfe058e24
+detached
+
+225712f0b69370027c670ec82bf609981ae48d04 refs/heads/codex/ide-shell
+a5fbeeead638b8533400ebd8b9582017a3a1a666 refs/heads/codex/jdk-compiler
+316b94ad79582c284fd466174db6f82d939aebba refs/heads/kiro-runtime-audit
+eea2566076acf8a7272419241f786cca8ee8db5b refs/heads/main
+46d4f7de12f2dcf643a9760627dfc624cb0e2d0d refs/heads/reference-convergence
+c0cb9694eccc22888f8e150b1c2fc871da2c51cb refs/heads/reference-exact-rebuild
+f6a6f9e2ddc2573d166a368caee6844f8d0f3a58 refs/tags/product-audit-v11.5
+73493cb0a9db8f600bacbe07053e4620be43dcbd refs/tags/spatial-2-hardened

@@ -1,0 +1,77 @@
+[
+  {
+    "name": "objects-01.tar.gz",
+    "size": 263983889,
+    "sha256": "cb51fbe66bd09dd1aa4d50ff127f842955ea15a2844e06c6fbdb306c6a663134",
+    "contents": 2761
+  },
+  {
+    "name": "objects-02.tar.gz.enc",
+    "size": 405444960,
+    "sha256": "e62dd1a4909f552fac6b6cdd7070ba475ab27b91c21794dba0414ea5dde8fdc5",
+    "contents": 1019,
+    "encrypted": true
+  },
+  {
+    "name": "objects-03.tar.gz",
+    "size": 297319896,
+    "sha256": "024e9a9baf94c5016b2e4d0fe82c2019891a12391ff9f9d92909d75d91df51a0",
+    "contents": 2646
+  },
+  {
+    "name": "objects-04.tar.gz",
+    "size": 399911228,
+    "sha256": "1a64d44655e3c4f2b7bb3f0df1f398ce48f17d851de16e5354fadb0a996b48c4",
+    "contents": 279
+  },
+  {
+    "name": "objects-05.tar.gz",
+    "size": 790670289,
+    "sha256": "5f5ebf70b6599a3b81a551c8561828f8911df257e0d44d4347ffed4ec46f4bcc",
+    "contents": 1
+  },
+  {
+    "name": "objects-06.tar.gz",
+    "size": 399079120,
+    "sha256": "57b960ade21061f8ad47419a63c17927fb688235ee59f38b9b921a6755130388",
+    "contents": 1092
+  },
+  {
+    "name": "objects-07.tar.gz",
+    "size": 384470067,
+    "sha256": "b6a972cae87414d1378d4146d1b1ee1a4ee2bde751d8566af4df9d6de1a55181",
+    "contents": 1220
+  },
+  {
+    "name": "objects-08.tar.gz.enc",
+    "size": 297137712,
+    "sha256": "60a6ad6f8b27d8639f4cc1d68fee573abca64a375051aeb7a4e65b8756fb7de6",
+    "contents": 1862,
+    "encrypted": true
+  },
+  {
+    "name": "objects-09.tar.gz",
+    "size": 224521833,
+    "sha256": "3341c8a6eccedf58f6eb2f28e4114e57979668da91e9ff877a74776522c33203",
+    "contents": 3158
+  },
+  {
+    "name": "objects-10.tar.gz.enc",
+    "size": 128102976,
+    "sha256": "8e6c242c056b4cf9cd9d47a0bd82fb8e7cda4dc63b28926bc549f493001e3960",
+    "contents": 16078,
+    "encrypted": true
+  },
+  {
+    "name": "objects-11.tar.gz",
+    "size": 92710507,
+    "sha256": "2bcee3bf951b133262851839c4de0f2a960629a201472f41f38ba272b581c036",
+    "contents": 1236
+  },
+  {
+    "name": "historical-branches.bundle",
+    "size": 14355,
+    "sha256": "3ed962bd04984e9499a243f57d37db9c127e01e6f43d4bf7ecf67055b5f34723",
+    "contents": 0
+  }
+]

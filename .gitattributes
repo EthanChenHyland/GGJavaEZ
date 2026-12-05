@@ -7,3 +7,5 @@ evidence/references/REFERENCES.csv -text
 SETUP-GGJAVAEZ-WINDOWS.cmd text eol=crlf
 handoff/local-addendum/archives/** filter=lfs diff=lfs merge=lfs -text
 handoff/local-addendum/manifests/** -text
+handoff/final-mac/archives/** filter=lfs diff=lfs merge=lfs -text
+handoff/final-mac/MAC-FILES.jsonl.gz -text
