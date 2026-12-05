@@ -29,3 +29,7 @@ irm https://raw.githubusercontent.com/EthanChenHyland/GGJavaEZ/main/bootstrap-wi
 ## Local files from the final Mac check
 
 A fresh GitHub clone of `main` at `bc7fd999114ca9b6aca7bc7d9d8160a81133fcdf` downloaded the four local addendum payloads into an empty LFS cache. All payload hashes matched, and all 55,743 regular files, 26,336 directories, and two symlinks in the three tar snapshots verified against their inventory. The original September ZIP matched byte for byte. The addendum preserves the full managed-project tree, the full local QA checkout, and both September originals. [Local addendum and recovery instructions](local-addendum/README.md)
+
+## Remaining Mac QA files and worktrees
+
+A fresh clone of GitHub `main` at `14f94393a356fa83e6d7e2ec35387c0ed77ae2fb` recovered all 12 final Mac backup payloads from an empty Git LFS cache. The recovered archives verified 31,352 distinct file contents, and the historical Git bundle verified against the fresh clone. The final index covers 162,648 local entries, including 104,854 file locations whose exact bytes were verified in earlier backups. Three archives are encrypted and verified with the recovery key fetched from the account's private GitHub recovery repository. [Final Mac backup and recovery instructions](final-mac/README.md)
