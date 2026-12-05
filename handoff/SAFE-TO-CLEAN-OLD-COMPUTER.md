@@ -25,3 +25,7 @@ Native Windows setup uses [bootstrap-windows.ps1](../bootstrap-windows.ps1) and 
 ```powershell
 irm https://raw.githubusercontent.com/EthanChenHyland/GGJavaEZ/main/bootstrap-windows.ps1 | iex
 ```
+
+## Local files from the final Mac check
+
+A fresh GitHub clone of `main` at `bc7fd999114ca9b6aca7bc7d9d8160a81133fcdf` downloaded the four local addendum payloads into an empty LFS cache. All payload hashes matched, and all 55,743 regular files, 26,336 directories, and two symlinks in the three tar snapshots verified against their inventory. The original September ZIP matched byte for byte. The addendum preserves the full managed-project tree, the full local QA checkout, and both September originals. [Local addendum and recovery instructions](local-addendum/README.md)
