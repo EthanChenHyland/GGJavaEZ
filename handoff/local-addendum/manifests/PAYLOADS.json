@@ -1,0 +1,37 @@
+[
+  {
+    "name": "managed-projects.tar.gz",
+    "bytes": 11038260,
+    "sha256": "946bf8728b81ce1f8a894d63d1bf263d7616909197d60fa46938c18272303ce3",
+    "archive_root": "projects",
+    "files": 52670,
+    "directories": 25482,
+    "symlinks": 0,
+    "logical_file_bytes": 24182258
+  },
+  {
+    "name": "reference-convergence-qa-checkout.tar.gz",
+    "bytes": 468958853,
+    "sha256": "5f498a58a7f0b86009f5199d99d9a91e7c01bad7b0bb87bc40fc5cf3dd4771d3",
+    "archive_root": "reference-convergence-checkout",
+    "files": 3035,
+    "directories": 850,
+    "symlinks": 2,
+    "logical_file_bytes": 845593188
+  },
+  {
+    "name": "september-extracted-GGJavaEZ.tar.gz",
+    "bytes": 11531642,
+    "sha256": "eb5f20f19d1f456565455ba56a0bfa69cb6d7a1ff6ae657f158b025671fe6016",
+    "archive_root": "GGJavaEZ",
+    "files": 38,
+    "directories": 4,
+    "symlinks": 0,
+    "logical_file_bytes": 11917201
+  },
+  {
+    "name": "GGJavaEZ-multiagent-ready.zip",
+    "bytes": 11584029,
+    "sha256": "316fd85b0577369c346972faae645449b91ed7a1ccba5398415fddb05cf62364"
+  }
+]

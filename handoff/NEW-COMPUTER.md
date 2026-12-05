@@ -26,6 +26,8 @@ The screenshots and references are available under `evidence/` after `git lfs pu
 ./handoff/scripts/restore-handoff.sh
 ```
 
+The [local addendum](local-addendum/README.md) has the complete managed-project tree, the local QA checkout, and the September ZIP and extracted folder. Run `python3 handoff/local-addendum/verify.py` after Git LFS downloads the addendum.
+
 The restore command creates `../GGJavaEZ-handoff-restore/GGJavaEZ-handoff.tar.gz` and `../GGJavaEZ-handoff-restore/GGJavaEZ-handoff/`. For another location, pass a new directory to the restore command. The reference helper defaults to the committed evidence copies and also accepts an extracted handoff directory.
 
 Windows PowerShell equivalents for verification, extraction, and root-reference restoration are listed in the [Windows setup guide](ONE-COMMAND-SETUP-WINDOWS.md).
